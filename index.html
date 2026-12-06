@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BluCare — Telesales CRM</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #0f172a; display: flex; min-height: 100vh; font-weight: 400; -webkit-font-smoothing: antialiased; }
+/* ===== Sidebar ===== */
+.sidebar { width: 248px; background: #0f172a; color: #e2e8f0; flex-shrink: 0; display: flex; flex-direction: column; position: fixed; left: 0; top: 0; bottom: 0; height: 100vh; height: 100dvh; overflow: hidden; z-index: 20; transition: width .25s ease; }
+.brand-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.menu-btn { flex-shrink: 0; width: 38px; height: 38px; min-width: 38px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.menu-btn:hover { background: #334155; }
+.menu-btn svg { width: 20px; height: 20px; }
+body.sidebar-collapsed .sidebar { width: 72px; }
+body.sidebar-collapsed .main { margin-left: 72px; }
+body.sidebar-collapsed .sidebar .brand h1, body.sidebar-collapsed .sidebar .brand .brand-sub, body.sidebar-collapsed .sidebar .brand p, body.sidebar-collapsed .side-label, body.sidebar-collapsed .side-foot p { display: none; }
+body.sidebar-collapsed .sidebar .brand { padding: 16px 10px 12px; }
+body.sidebar-collapsed .brand-row { justify-content: center; }
+body.sidebar-collapsed .side-nav { padding: 0 8px; }
+body.sidebar-collapsed .side-nav button { font-size: 0; gap: 0; justify-content: center; padding: 11px 0; }
+body.sidebar-collapsed .side-foot button { font-size: 0; padding: 10px 0; }
+body.sidebar-collapsed .side-foot button svg { margin-right: 0 !important; }
+.sidebar-overlay { display: none; }
+.mobile-topbar { display: none; }
+.main { transition: margin-left .25s ease; }
+.side-scroll { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 8px; }
+.side-foot { flex-shrink: 0; }
+.sidebar .brand { padding: 22px 20px 18px; }
+.sidebar .brand h1 { font-size: 20px; line-height: 1.2; color: #fff; font-weight: 700; letter-spacing: .2px; }
+.sidebar .brand .brand-sub { font-size: 12px; line-height: 1.45; color: #cbd5e1; font-weight: 500; margin-top: 5px; }
+.sidebar .brand p { font-size: 10px; letter-spacing: 2px; color: #94a3b8; margin-top: 6px; font-weight: 600; }
+.side-label { font-size: 10px; letter-spacing: 1.5px; color: #64748b; font-weight: 700; padding: 18px 20px 8px; }
+.side-nav { padding: 0 12px; display: flex; flex-direction: column; gap: 2px; }
+.side-nav button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: transparent; border: 0; color: #cbd5e1; padding: 10px 12px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+.side-nav button:hover { background: #1e293b; color: #fff; }
+.side-nav button.active { background: #334155; color: #fff; font-weight: 600; }
+.side-nav button .ic { width: 20px; text-align: center; display: inline-flex; align-items: center; justify-content: center; }
+.side-nav button .count { margin-left: auto; background: #334155; color: #fff; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; }
+.side-nav button.active .count { background: #2563eb; }
+.side-foot { padding: 14px 12px 16px; border-top: 1px solid #1e293b; }
+.side-foot button { width: 100%; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 10px; font-size: 13px; cursor: pointer; }
+/* ===== Main ===== */
+.main { flex: 1; min-width: 0; margin-left: 248px; padding: 26px 28px 50px; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.page-head h2 { font-size: 26px; font-weight: 700; color: #0f172a; }
+.page-head p { color: #64748b; font-size: 14px; margin-top: 4px; }
+.head-actions { display: flex; gap: 10px; align-items: center; }
+.pill { background: #fff; border: 1px solid #e2e8f0; border-radius: 999px; padding: 8px 14px; font-size: 13px; display: flex; align-items: center; gap: 7px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
+.dot.red { background: #dc2626; }
+.btn-refresh { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+.btn-refresh:hover { background: #f8fafc; }
+.page { display: none; }
+.page.active { display: block; }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 16px; }
+.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; }
+.card .label { font-size: 13px; color: #64748b; font-weight: 500; }
+.card .value { font-size: 28px; font-weight: 700; margin-top: 8px; color: #0f172a; }
+.card .value.amber { color: #b45309; }
+.card .value.green { color: #16a34a; }
+.card .value.blue { color: #1d4ed8; }
+.card .sub { font-size: 12px; color: #64748b; margin-top: 6px; font-weight: 400; line-height: 1.5; }
+.card h3 { font-size: 16px; margin-bottom: 4px; }
+.card .hint { font-size: 13px; color: #64748b; margin-bottom: 16px; line-height: 1.6; }
+.banner { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 12px; padding: 14px 16px; font-size: 14px; line-height: 1.6; margin-bottom: 16px; }
+.banner.show { display: block; }
+.banner b { font-weight: 700; }
+/* Forms / tables */
+.form-card { max-width: 640px; }
+.form-card h3 { font-size: 18px; margin-bottom: 16px; }
+.form-grid { display: grid; gap: 14px; }
+.form-grid label { display: block; font-size: 13px; color: #334155; margin-bottom: 6px; font-weight: 500; }
+.form-grid input, .form-grid select, .form-grid textarea { width: 100%; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 11px 12px; font-size: 14px; outline: none; color: #0f172a; }
+.form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus { border-color: #2563eb; }
+.hint { font-size: 13px; color: #64748b; line-height: 1.6; }
+.btn-primary { background: #2563eb; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-primary:disabled { opacity: .6; cursor: wait; }
+.btn-green { background: #166534; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.btn-green:hover { background: #14532d; }
+.btn-ghost { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 18px; font-size: 14px; cursor: pointer; color: #0f172a; }
+.btn-ghost:hover { background: #f8fafc; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+th { color: #64748b; font-size: 12px; font-weight: 600; }
+.table-wrap { overflow-x: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 6px 12px; margin-bottom: 16px; }
+.table-wrap tbody tr { cursor: pointer; }
+.table-wrap tbody tr:hover { background: #f8fafc; }
+.badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.badge.amber { background: #fef3c7; color: #92400e; }
+.badge.green { background: #dcfce7; color: #166534; }
+.badge.grey { background: #e2e8f0; color: #334155; }
+.badge.blue { background: #dbeafe; color: #1d4ed8; }
+.badge.purple { background: #ede9fe; color: #5b21b6; }
+.filter-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.filter-row .search { margin-bottom: 0; flex: 1; min-width: 200px; }
+.filter-row label { font-size: 13px; color: #64748b; font-weight: 500; }
+.filter-row input[type="date"] { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; font-size: 14px; outline: none; color: #0f172a; }
+.filter-row input[type="date"]:focus { border-color: #2563eb; }
+.followup-filter { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+.followup-filter label { font-size: 13px; color: #334155; font-weight: 600; }
+.followup-filter input[type="date"] { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 12px; font-size: 14px; outline: none; }
+.followup-filter .assign-line { font-size: 13px; color: #64748b; width: 100%; }
+.kpi-grid .card { cursor: pointer; }
+.kpi-grid .card:hover { border-color: #2563eb; }
+.charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+@media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } }
+.followup-picker { display: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-top: 12px; }
+.followup-picker.show { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.followup-picker label { font-size: 13px; color: #334155; font-weight: 600; }
+.followup-picker input[type="date"] { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 12px; font-size: 14px; outline: none; }
+.search { width: 100%; max-width: 420px; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 16px; outline: none; }
+.empty { text-align: center; color: #94a3b8; font-size: 13px; padding: 40px 10px; }
+.pager { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 4px; }
+.pager span { font-size: 13px; color: #64748b; }
+.pager button { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+.pager button:disabled { opacity: .5; cursor: default; }
+/* Detail view */
+.detail-grid { display: grid; gap: 8px; margin-top: 12px; }
+.detail-grid .row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
+.detail-grid .row span { color: #64748b; }
+.detail-grid .row b { text-align: right; font-weight: 600; }
+.phone-line { display: flex; align-items: center; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.call-btn { display: inline-flex; align-items: center; gap: 6px; background: #166534; color: #fff; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
+.call-btn:hover { background: #14532d; }
+.copy-btn { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
+.copy-btn:hover { background: #f8fafc; }
+.status-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.note-item { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+.note-item .note-head { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: #64748b; margin-bottom: 6px; flex-wrap: wrap; }
+.note-item .note-head b { color: #0f172a; font-size: 13px; }
+.note-item p { font-size: 14px; line-height: 1.6; }
+#toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 999px; font-size: 14px; display: none; z-index: 99; box-shadow: 0 8px 30px rgba(0,0,0,.3); max-width: 92vw; text-align: center; }
+#toast.err { background: #991b1b; }
+@media (max-width: 900px) {
+  body { flex-direction: column; overflow-x: hidden; }
+  .sidebar { width: 264px; max-width: 82vw; height: 100dvh; position: fixed; left: 0; top: 0; bottom: 0; transform: translateX(-105%); transition: transform .25s ease; z-index: 50; box-shadow: 0 0 40px rgba(0,0,0,.35); }
+  body.sidebar-open .sidebar { transform: translateX(0); }
+  body.sidebar-collapsed .sidebar { width: 264px; }
+  body.sidebar-collapsed .sidebar .brand h1, body.sidebar-collapsed .sidebar .brand .brand-sub, body.sidebar-collapsed .sidebar .brand p, body.sidebar-collapsed .side-label, body.sidebar-collapsed .side-foot p { display: block; }
+  body.sidebar-collapsed .sidebar .brand { padding: 22px 20px 18px; }
+  body.sidebar-collapsed .brand-row { justify-content: space-between; }
+  body.sidebar-collapsed .side-nav button { font-size: 14px; gap: 10px; justify-content: flex-start; padding: 10px 12px; }
+  body.sidebar-collapsed .side-foot button { font-size: 13px; padding: 10px; }
+  body.sidebar-open .sidebar-overlay { display: block; position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 40; }
+  .mobile-topbar { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 60; background: #0f172a; color: #fff; padding: 10px 14px; }
+  .mobile-topbar .menu-btn { width: 40px; height: 40px; min-width: 40px; }
+  .mobile-topbar b { font-size: 17px; }
+  .mobile-topbar span { font-size: 11px; color: #cbd5e1; display: block; line-height: 1.3; }
+  .main { margin-left: 0 !important; padding: 16px 14px 40px; width: 100%; }
+  .page-head h2 { font-size: 22px; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .card .value { font-size: 22px; }
+  .card { padding: 14px; }
+  table { min-width: 640px; }
+  .btn-primary, .btn-refresh, .btn-green, .btn-ghost { min-height: 42px; }
+}
+@media (max-width: 600px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .card .value { font-size: 20px; }
+  .page-head h2 { font-size: 20px; }
+  .pill { font-size: 12px; padding: 7px 10px; }
+}
+</style>
+</head>
+<body>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<div class="mobile-topbar">
+  <button class="menu-btn" type="button" onclick="toggleSidebar()" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
+  <div><b>BluCare</b><span>Telesales CRM</span></div>
+</div>
+
+<aside class="sidebar">
+  <div class="side-scroll">
+    <div class="brand">
+      <div class="brand-row">
+        <div>
+          <h1>BluCare</h1>
+          <div class="brand-sub">Telesales CRM</div>
+          <p>CUSTOMER MANAGEMENT</p>
+        </div>
+        <button class="menu-btn" type="button" onclick="toggleSidebar()" aria-label="Collapse menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
+      </div>
+    </div>
+    <div class="side-label">WORKLIST</div>
+    <nav class="side-nav" id="sideNav">
+      <button data-page="dashboard" class="active" onclick="showPage('dashboard', this)"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span>Dashboard</button>
+      <button data-page="pending" onclick="showPage('pending', this)"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Pending<span class="count" id="countPending">0</span></button>
+      <button data-page="call-not-received" onclick="showPage('call-not-received', this)"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.34 1.79.66 2.65a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.43-1.23a2 2 0 0 1 2.11-.45c.86.32 1.75.54 2.65.66A2 2 0 0 1 22 16.92z"/><path d="M23 1l-6 6"/><path d="M17 1l6 6"/></svg></span>Call Not Received<span class="count" id="countCallNotReceived">0</span></button>
+      <button data-page="processing" onclick="showPage('processing', this)"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></span>Processing<span class="count" id="countProcessing">0</span></button>
+      <button data-page="inquirer" onclick="showPage('inquirer', this)"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.6-2.4 2-2.4 3.2"/><path d="M12 17h.01"/></svg></span>Inquirer<span class="count" id="countInquirer">0</span></button>
+      <button data-page="confirm" onclick="showPage('confirm', this)"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>Confirm<span class="count" id="countConfirm">0</span></button>
+      <button data-page="delivered" onclick="showPage('delivered', this)"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>Delivered<span class="count" id="countDelivered">0</span></button>
+      <button data-page="follow-up" onclick="showPage('follow-up', this)"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span>Follow Up<span class="count" id="countFollowUp">0</span></button>
+      <button data-page="others" onclick="showPage('others', this)"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>Others<span class="count" id="countOthers">0</span></button>
+    </nav>
+    <div class="side-label">SETUP</div>
+    <nav class="side-nav">
+      <button data-page="employees" onclick="showPage('employees', this)"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Employees</button>
+      <button data-page="import" onclick="showPage('import', this)"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></span>Data Import</button>
+    </nav>
+  </div>
+  <div class="side-foot">
+    <p style="font-size:12px;color:#94a3b8;margin-bottom:8px">BluCare Telesales</p>
+    <button type="button" onclick="openSheet()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-2px;margin-right:6px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Open Google Sheet</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="banner" id="apiBanner"><b>API is not connected.</b> Paste the deployed Apps Script Web App URL into <b>API_URL</b> in index.html first. Steps: paste Code.gs in Apps Script, run <b>setupBluCareSheet</b>, Deploy &gt; New deployment, then paste the new exec URL here.</div>
+
+  <!-- ===== DASHBOARD PAGE ===== -->
+  <section class="page active" id="page-dashboard">
+    <div class="page-head">
+      <div><h2>Dashboard</h2><p>Your telesales work at a glance — click any card to open that list.</p></div>
+      <div class="head-actions">
+        <span class="pill"><span class="dot" id="connDotDash"></span><span id="connTextDash">Connecting to Google Sheets...</span></span>
+        <button class="btn-refresh" type="button" onclick="loadDashboard()">Refresh</button>
+      </div>
+    </div>
+    <div class="kpi-grid" id="dashKpi">
+      <div class="card" onclick="showPage('pending', document.querySelector('.side-nav button[data-page=pending]'))"><div class="label">Pending</div><div class="value amber" id="kpiPending">0</div><div class="sub">To call today</div></div>
+      <div class="card" onclick="showPage('call-not-received', document.querySelector('.side-nav button[data-page=call-not-received]'))"><div class="label">Call Not Received</div><div class="value" id="kpiCallNotReceived">0</div><div class="sub">Call did not connect (CNR)</div></div>
+      <div class="card" onclick="showPage('processing', document.querySelector('.side-nav button[data-page=processing]'))"><div class="label">Processing</div><div class="value blue" id="kpiProcessing">0</div><div class="sub">Order in progress</div></div>
+      <div class="card" onclick="showPage('inquirer', document.querySelector('.side-nav button[data-page=inquirer]'))"><div class="label">Inquirer</div><div class="value" id="kpiInquirer">0</div><div class="sub">Asked / waiting for reply</div></div>
+      <div class="card" onclick="showPage('confirm', document.querySelector('.side-nav button[data-page=confirm]'))"><div class="label">Confirm</div><div class="value green" id="kpiConfirm">0</div><div class="sub">Newly confirmed today</div></div>
+      <div class="card" onclick="showPage('delivered', document.querySelector('.side-nav button[data-page=delivered]'))"><div class="label">Delivered</div><div class="value green" id="kpiDelivered">0</div><div class="sub">Order delivered</div></div>
+      <div class="card" onclick="showPage('follow-up', document.querySelector('.side-nav button[data-page=follow-up]'))"><div class="label">Follow Up</div><div class="value amber" id="kpiFollowUp">0</div><div class="sub">Follow-ups scheduled</div></div>
+      <div class="card" onclick="showPage('others', document.querySelector('.side-nav button[data-page=others]'))"><div class="label">Others</div><div class="value blue" id="kpiOthers">0</div><div class="sub">Old confirmed / completed</div></div>
+      <div class="card"><div class="label">Total Customers</div><div class="value" id="kpiTotal">0</div><div class="sub">All customers in the sheet</div></div>
+    </div>
+    <div class="charts-grid">
+      <div class="card"><h3>Customers by Status</h3><p class="hint" id="statusChartEmpty" style="display:none">No data yet.</p><div style="height:280px"><canvas id="statusChart"></canvas></div></div>
+      <div class="card"><h3>Follow-ups — Next 7 Days</h3><p class="hint" id="followUpChartEmpty" style="display:none">No follow-ups scheduled.</p><div style="height:280px"><canvas id="followUpChart"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- ===== LIST PAGE ===== -->
+  <section class="page" id="page-list">
+    <div class="page-head">
+      <div><h2 id="listTitle">Pending</h2><p id="listSub">Customers to call today — called and not yet confirmed.</p></div>
+      <div class="head-actions">
+        <span class="pill"><span class="dot" id="connDot"></span><span id="connText">Connecting to Google Sheets...</span></span>
+        <button class="btn-refresh" type="button" onclick="loadList()">Refresh</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <input class="search" id="searchBox" placeholder="Search by phone, name, ID or address..." oninput="onSearch()">
+      <label for="createdDateFilter">Date</label>
+      <input type="date" id="createdDateFilter" onchange="onCreatedDateChange()">
+      <button class="btn-ghost" type="button" onclick="clearListFilters()">Clear</button>
+    </div>
+    <div class="followup-filter" id="followUpFilterRow" style="display:none">
+      <label for="followUpDateFilter">Follow-up Date</label>
+      <input type="date" id="followUpDateFilter" onchange="onFollowUpDateChange()">
+      <span class="hint" id="followUpCountLine" style="margin:0"></span>
+      <span class="assign-line" id="followUpAssignLine"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Phone</th><th>Name</th><th>Address</th><th>Product</th><th>Price</th><th>Status</th></tr></thead>
+        <tbody id="listBody"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <button type="button" id="prevBtn" onclick="changePage(-1)">Previous</button>
+      <span id="pageInfo">Page 1 of 1</span>
+      <button type="button" id="nextBtn" onclick="changePage(1)">Next</button>
+    </div>
+  </section>
+
+  <!-- ===== DETAIL PAGE ===== -->
+  <section class="page" id="page-detail">
+    <div class="page-head">
+      <div><h2 id="detailName">Customer</h2><p id="detailIdLine">Customer details</p></div>
+      <div class="head-actions">
+        <button class="btn-ghost" type="button" onclick="backToList()">Back to list</button>
+        <button class="btn-refresh" type="button" onclick="loadDetail(currentCustomerId)">Refresh</button>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3>Customer Details</h3>
+      <div class="detail-grid" id="detailGrid"></div>
+      <div class="status-actions" id="statusActions"></div>
+      <div class="followup-picker" id="followUpPicker">
+        <label for="followUpDateInput">Follow-up Date</label>
+        <input type="date" id="followUpDateInput">
+        <button class="btn-primary" type="button" onclick="submitFollowUp()">Submit</button>
+        <button class="btn-ghost" type="button" onclick="hideFollowUpPicker()">Cancel</button>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px" id="assignCard">
+      <h3>Assigned To</h3>
+      <div id="assignBox" style="margin-top:10px"><p class="hint">Loading...</p></div>
+    </div>
+    <div class="card">
+      <h3>Notes</h3>
+      <p class="hint">Write a note with your name. Everyone who opens this customer later will see all previous notes below.</p>
+      <form class="form-grid" id="formNote" style="margin-top:14px" onsubmit="submitNote(event)">
+        <div><label>Your Name *</label><select id="noteBy" required><option value="">Select your name...</option></select></div>
+        <div><label>Note *</label><textarea id="noteText" rows="3" required placeholder="Write the note here..."></textarea></div>
+        <button class="btn-primary" type="submit">Save Note</button>
+      </form>
+      <div id="notesList" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <!-- ===== EMPLOYEES PAGE ===== -->
+  <section class="page" id="page-employees">
+    <div class="page-head"><div><h2>Employees</h2><p>Names saved once here appear in the note dropdown on every customer, like sheet data validation.</p></div></div>
+    <div class="card form-card">
+      <h3>Add Employee</h3>
+      <form class="form-grid" onsubmit="submitEmployee(event)">
+        <div><label>Employee Name *</label><input id="empName" required placeholder="Full name"></div>
+        <button class="btn-primary" type="submit">Add Employee</button>
+      </form>
+    </div>
+    <div class="card" style="margin-top:16px;max-width:640px">
+      <h3>Saved Employees</h3>
+      <div id="empList" style="margin-top:10px"><p class="hint">Loading...</p></div>
+    </div>
+  </section>
+
+  <!-- ===== IMPORT PAGE ===== -->
+  <section class="page" id="page-import">
+    <div class="page-head"><div><h2>Data Import</h2><p>Upload a file — it imports automatically into Customers. Paste data is a secondary option below.</p></div></div>
+    <div class="card form-card">
+      <h3>Upload File — Automatic Import</h3>
+      <p class="hint">Choose a Dimension file (XLSX or CSV) and press Submit — customers go straight into Customers as Pending, with products, prices, order dates and notes parsed automatically. No separate Run Import step. Columns are matched by header name, so a reordered file still works. Duplicate phone numbers are skipped.</p>
+      <form class="form-grid" style="margin-top:14px">
+        <div><label>File (XLSX or CSV) *</label><input type="file" id="autoFile" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div>
+        <button class="btn-green" type="button" onclick="uploadFileAuto()">Submit — Import Automatically</button>
+      </form>
+      <p class="hint" id="uploadProgress" style="margin-top:12px"></p>
+    </div>
+    <div class="card form-card" style="margin-top:16px">
+      <h3>Paste Data (secondary option)</h3>
+      <p class="hint">Paste rows copied from a sheet, one customer per line, tab or comma separated: ID, Phone, Name, Address, Product, Price, Status. Phone and Name are required. Status must be Pending, Call Not Received, Processing, Inquirer, Confirm, Delivered, Follow Up or Others — anything else becomes Pending.</p>
+      <form class="form-grid" style="margin-top:14px" onsubmit="submitPaste(event)">
+        <div><label>Data *</label><textarea id="pasteData" rows="8" required placeholder="BC-2001&#9;01710000000&#9;Rahim Uddin&#9;House 2, Dhaka&#9;Tenova Pain Relief Oil&#9;890&#9;Pending"></textarea></div>
+        <button class="btn-primary" type="submit">Save to Data Tab</button>
+      </form>
+    </div>
+    <div class="card form-card" style="margin-top:16px">
+      <h3>Upload CSV File (secondary option)</h3>
+      <p class="hint">CSV with the same columns: ID, Phone, Name, Address, Product, Price, Status. First row can be a header — it is skipped automatically. This only loads the rows into the Paste box above — press "Save to Data Tab", then Run Import.</p>
+      <form class="form-grid" style="margin-top:14px">
+        <div><label>CSV File</label><input type="file" id="csvFile" accept=".csv,text/csv"></div>
+        <button class="btn-primary" type="button" onclick="uploadCsv()">Upload to Data Tab</button>
+      </form>
+    </div>
+    <div class="card form-card" style="margin-top:16px">
+      <h3>Run Import (secondary option)</h3>
+      <p class="hint">Moves every row from the Data tab into Customers, skips duplicate phone numbers, then clears the Data tab so the same data is never imported twice. You can also run it from the Sheet menu: BluCare &gt; Run Import. For file uploads, use the automatic upload above instead — it needs no Run Import step.</p>
+      <button class="btn-green" type="button" onclick="runImport()" style="margin-top:14px">Run Import Now</button>
+      <p class="hint" id="importResult" style="margin-top:12px"></p>
+    </div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+// ============================================================
+// PASTE YOUR DEPLOYED APPS SCRIPT WEB APP URL HERE
+// (Deploy > New deployment in Apps Script, then copy the /exec URL)
+// ============================================================
+const API_URL = 'https://script.google.com/macros/s/AKfycby7MsxMlux2hzyeqy0yqNZQIc_hmk_iOQfUmjr_J_djZ35OU4zLUawrgeGeUb4jQXHx/exec';
+const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1zAEAhSnoo7Fj3eDt-DwA9EgngGuUVtB-T5H_5mSlSYk/edit';
+// Sheet columns (Customers tab): FollowUpDate = col 13, AssignedTo = col 14,
+// TotalOrders = col 15, DeliveredOrders = col 16, CourierRate = col 17,
+// Email = col 18, OrderedProductsRaw = col 19.
+// Frontend fields use camelCase for the same columns
+// (followUpDate, assignedTo, totalOrders, deliveredOrders, courierRate, email, orderedProductsRaw).
+
+let currentStatus = 'Pending';
+let currentPage = 1;
+let totalPages = 1;
+let searchTimer = null;
+let currentCustomerId = null;
+let employees = [];
+
+const STATUS_LIST = ['Pending', 'Call Not Received', 'Processing', 'Inquirer', 'Confirm', 'Delivered', 'Follow Up', 'Others'];
+const STATUS_PAGES = { Pending: 'pending', 'Call Not Received': 'call-not-received', Processing: 'processing', Inquirer: 'inquirer', Confirm: 'confirm', Delivered: 'delivered', 'Follow Up': 'follow-up', Others: 'others' };
+const STATUS_META = {
+  Pending: { title: 'Pending', sub: 'Customers to call today — called and not yet confirmed.', badge: 'amber' },
+  'Call Not Received': { title: 'Call Not Received', sub: 'Customers who did not receive the call (CNR).', badge: 'grey' },
+  Processing: { title: 'Processing', sub: 'Orders being processed right now.', badge: 'blue' },
+  Inquirer: { title: 'Inquirer', sub: 'Customers who asked something — waiting for a reply.', badge: 'purple' },
+  Confirm: { title: 'Confirm', sub: 'Newly confirmed orders — moved out of Pending.', badge: 'green' },
+  Delivered: { title: 'Delivered', sub: 'Orders that have been delivered.', badge: 'green' },
+  'Follow Up': { title: 'Follow Up', sub: 'Customers to follow up on a chosen date.', badge: 'amber' },
+  Others: { title: 'Others', sub: 'Old confirmed / completed orders.', badge: 'grey' }
+};
+let statusChartObj = null;
+let followUpChartObj = null;
+let currentCustomer = null;
+
+function dhakaDateStr(offsetDays) {
+  const d = new Date(Date.now() + (offsetDays || 0) * 86400000);
+  return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
+}
+
+function toast(msg, isErr) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = isErr ? 'err' : '';
+  t.style.display = 'block';
+  setTimeout(function () { t.style.display = 'none'; }, 3500);
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function fmtPrice(n) { return '৳' + (Number(n) || 0).toLocaleString('en-US'); }
+
+async function api(action, payload) {
+  if (!API_URL) throw new Error('API_URL is not set yet — paste the deployed Apps Script URL in index.html');
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ action: action }, payload || {}))
+  });
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+function setConnected(okConn, text) {
+  document.getElementById('connDot').className = 'dot' + (okConn ? '' : ' red');
+  document.getElementById('connText').textContent = text;
+  const dd = document.getElementById('connDotDash');
+  const dt = document.getElementById('connTextDash');
+  if (dd) dd.className = 'dot' + (okConn ? '' : ' red');
+  if (dt) dt.textContent = text;
+}
+function toggleSidebar() {
+  if (window.innerWidth <= 900) {
+    document.body.classList.toggle('sidebar-open');
+  } else {
+    document.body.classList.toggle('sidebar-collapsed');
+    localStorage.setItem('blucareSidebarCollapsed', document.body.classList.contains('sidebar-collapsed') ? '1' : '0');
+  }
+}
+function openSheet() { window.open(SHEET_URL, '_blank'); }
+
+function showPage(page, btn) {
+  document.querySelectorAll('.side-nav button').forEach(function (b) { b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.page').forEach(function (p) { p.classList.remove('active'); });
+  document.body.classList.remove('sidebar-open');
+  if (page === 'dashboard') {
+    document.getElementById('page-dashboard').classList.add('active');
+    loadDashboard();
+  } else if (STATUS_LIST.some(function (st) { return STATUS_PAGES[st] === page; })) {
+    currentStatus = STATUS_LIST.filter(function (st) { return STATUS_PAGES[st] === page; })[0] || 'Pending';
+    currentPage = 1;
+    document.getElementById('page-list').classList.add('active');
+    document.getElementById('listTitle').textContent = STATUS_META[currentStatus].title;
+    document.getElementById('listSub').textContent = STATUS_META[currentStatus].sub;
+    const fuRow = document.getElementById('followUpFilterRow');
+    if (currentStatus === 'Follow Up') {
+      fuRow.style.display = 'flex';
+      const fuInput = document.getElementById('followUpDateFilter');
+      if (!fuInput.value) fuInput.value = dhakaDateStr(0);
+    } else {
+      fuRow.style.display = 'none';
+    }
+    loadList();
+  } else if (page === 'detail') {
+    document.getElementById('page-detail').classList.add('active');
+  } else if (page === 'employees') {
+    document.getElementById('page-employees').classList.add('active');
+    loadEmployees();
+  } else if (page === 'import') {
+    document.getElementById('page-import').classList.add('active');
+  }
+}
+
+function updateCounts(c) {
+  if (!c) return;
+  document.getElementById('countPending').textContent = c.Pending || 0;
+  document.getElementById('countCallNotReceived').textContent = c['Call Not Received'] || 0;
+  document.getElementById('countProcessing').textContent = c.Processing || 0;
+  document.getElementById('countInquirer').textContent = c.Inquirer || 0;
+  document.getElementById('countConfirm').textContent = c.Confirm || 0;
+  document.getElementById('countDelivered').textContent = c.Delivered || 0;
+  document.getElementById('countFollowUp').textContent = c['Follow Up'] || 0;
+  document.getElementById('countOthers').textContent = c.Others || 0;
+  document.getElementById('kpiPending').textContent = c.Pending || 0;
+  document.getElementById('kpiCallNotReceived').textContent = c['Call Not Received'] || 0;
+  document.getElementById('kpiProcessing').textContent = c.Processing || 0;
+  document.getElementById('kpiInquirer').textContent = c.Inquirer || 0;
+  document.getElementById('kpiConfirm').textContent = c.Confirm || 0;
+  document.getElementById('kpiDelivered').textContent = c.Delivered || 0;
+  document.getElementById('kpiFollowUp').textContent = c['Follow Up'] || 0;
+  document.getElementById('kpiOthers').textContent = c.Others || 0;
+  document.getElementById('kpiTotal').textContent = c.Total || 0;
+}
+
+async function loadList() {
+  const body = document.getElementById('listBody');
+  try {
+    const payload = { status: currentStatus, search: document.getElementById('searchBox').value.trim(), page: currentPage };
+    const cd = document.getElementById('createdDateFilter').value;
+    if (cd) payload.createdDate = cd;
+    if (currentStatus === 'Follow Up') {
+      const fu = document.getElementById('followUpDateFilter').value;
+      if (fu) payload.followUpDate = fu;
+    }
+    const data = await api('getCustomers', payload);
+    setConnected(true, 'Google Sheets Connected');
+    updateCounts(data.counts);
+    totalPages = data.pages || 1;
+    currentPage = data.page || 1;
+    document.getElementById('pageInfo').textContent = 'Page ' + currentPage + ' of ' + totalPages + ' (' + data.total + ' customers)';
+    document.getElementById('prevBtn').disabled = currentPage <= 1;
+    document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+    if (currentStatus === 'Follow Up') {
+      const fuDate = document.getElementById('followUpDateFilter').value;
+      document.getElementById('followUpCountLine').textContent = fuDate ? (data.total + ' follow-up(s) on ' + fuDate) : (data.total + ' follow-up(s) in total');
+      const byMember = {};
+      (data.customers || []).forEach(function (c) { const a = c.assignedTo || 'Unassigned'; byMember[a] = (byMember[a] || 0) + 1; });
+      const parts = Object.keys(byMember).map(function (k) { return k + ' (' + byMember[k] + ')'; });
+      document.getElementById('followUpAssignLine').textContent = parts.length ? ('Assigned: ' + parts.join(', ')) : '';
+    }
+    if (!data.customers.length) {
+      body.innerHTML = '<tr><td colspan="7" class="empty">No customers in ' + esc(currentStatus) + ' yet.</td></tr>';
+      return;
+    }
+    body.innerHTML = data.customers.map(function (c) {
+      return '<tr onclick="openDetail(\'' + esc(c.id) + '\')">' +
+        '<td><b>' + esc(c.id) + '</b></td>' +
+        '<td>' + esc(c.phone) + '</td>' +
+        '<td>' + esc(c.name) + '</td>' +
+        '<td>' + esc(c.address) + '</td>' +
+        '<td>' + esc(c.product) + '</td>' +
+        '<td>' + fmtPrice(c.price) + '</td>' +
+        '<td><span class="badge ' + STATUS_META[c.status].badge + '">' + esc(c.status) + '</span></td></tr>';
+    }).join('');
+  } catch (err) {
+    setConnected(false, 'Not Connected');
+    body.innerHTML = '<tr><td colspan="7" class="empty">' + esc(err.message) + '</td></tr>';
+  }
+}
+async function loadDashboard() {
+  try {
+    const data = await api('getDashboard', {});
+    setConnected(true, 'Google Sheets Connected');
+    updateCounts(data.counts);
+    renderCharts(data.counts || {}, data.followUpsByDate || {});
+  } catch (err) {
+    setConnected(false, 'Not Connected');
+  }
+}
+function renderCharts(counts, followUps) {
+  const emptyStatus = document.getElementById('statusChartEmpty');
+  const emptyFu = document.getElementById('followUpChartEmpty');
+  if (typeof Chart === 'undefined') {
+    emptyStatus.style.display = 'block'; emptyStatus.textContent = 'Charts need an internet connection (Chart.js).';
+    emptyFu.style.display = 'block'; emptyFu.textContent = 'Charts need an internet connection (Chart.js).';
+    return;
+  }
+  const statusValues = STATUS_LIST.map(function (st) { return counts[st] || 0; });
+  const hasStatus = statusValues.some(function (v) { return v > 0; });
+  emptyStatus.style.display = hasStatus ? 'none' : 'block';
+  if (statusChartObj) statusChartObj.destroy();
+  statusChartObj = new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: { labels: STATUS_LIST, datasets: [{ data: statusValues, backgroundColor: ['#b45309', '#94a3b8', '#2563eb', '#7c3aed', '#16a34a', '#059669', '#d97706', '#64748b'] }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } },
+      onClick: function (evt, els) { if (els.length) showPage(STATUS_PAGES[STATUS_LIST[els[0].index]], document.querySelector('.side-nav button[data-page="' + STATUS_PAGES[STATUS_LIST[els[0].index]] + '"]')); } }
+  });
+  const labels = [];
+  const values = [];
+  for (let i = 0; i < 7; i++) { const d = dhakaDateStr(i); labels.push(d); values.push(followUps[d] || 0); }
+  const hasFu = values.some(function (v) { return v > 0; });
+  emptyFu.style.display = hasFu ? 'none' : 'block';
+  if (followUpChartObj) followUpChartObj.destroy();
+  followUpChartObj = new Chart(document.getElementById('followUpChart'), {
+    type: 'bar',
+    data: { labels: labels, datasets: [{ label: 'Follow-ups', data: values, backgroundColor: '#2563eb' }] },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+      onClick: function () { showPage('follow-up', document.querySelector('.side-nav button[data-page="follow-up"]')); } }
+  });
+}
+function onCreatedDateChange() { currentPage = 1; loadList(); }
+function onFollowUpDateChange() { currentPage = 1; loadList(); }
+function clearListFilters() {
+  document.getElementById('searchBox').value = '';
+  document.getElementById('createdDateFilter').value = '';
+  if (currentStatus === 'Follow Up') document.getElementById('followUpDateFilter').value = dhakaDateStr(0);
+  currentPage = 1; loadList();
+}
+function onSearch() {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(function () { currentPage = 1; loadList(); }, 400);
+}
+function changePage(d) {
+  const next = currentPage + d;
+  if (next < 1 || next > totalPages) return;
+  currentPage = next;
+  loadList();
+}
+
+async function loadEmployees() {
+  try {
+    const data = await api('listEmployees', {});
+    employees = data.employees || [];
+    setConnected(true, 'Google Sheets Connected');
+  } catch (err) {
+    employees = [];
+  }
+  const sel = document.getElementById('noteBy');
+  sel.innerHTML = '<option value="">Select your name...</option>' + employees.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
+  const assignSel = document.getElementById('assignTo');
+  if (assignSel) assignSel.innerHTML = '<option value="">Select a member...</option>' + employees.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
+  const list = document.getElementById('empList');
+  list.innerHTML = employees.length
+    ? employees.map(function (n) { return '<div class="note-item"><b>' + esc(n) + '</b></div>'; }).join('')
+    : '<p class="hint">No employees added yet.</p>';
+}
+async function submitEmployee(e) {
+  e.preventDefault();
+  const name = document.getElementById('empName').value.trim();
+  if (!name) return;
+  try {
+    await api('addEmployee', { name: name });
+    document.getElementById('empName').value = '';
+    toast('Employee added: ' + name);
+    loadEmployees();
+  } catch (err) { toast(err.message, true); }
+}
+
+async function openDetail(id) {
+  currentCustomerId = id;
+  showPage('detail');
+  await loadDetail(id);
+}
+async function loadDetail(id) {
+  try {
+    const data = await api('getCustomer', { customerId: id });
+    const c = data.customer;
+    currentCustomer = c;
+    setConnected(true, 'Google Sheets Connected');
+    document.getElementById('detailName').textContent = c.name || c.id;
+    document.getElementById('detailIdLine').textContent = c.id + ' · ' + c.status + ' · Added ' + (c.createdAt || '—');
+    const tel = 'tel:' + String(c.phone).replace(/[^0-9+]/g, '');
+    document.getElementById('detailGrid').innerHTML =
+      row('Customer ID', '<b>' + esc(c.id) + '</b>') +
+      row('Phone', '<span class="phone-line"><b>' + esc(c.phone) + '</b>' +
+        '<a class="call-btn" href="' + tel + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.34 1.79.66 2.65a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.43-1.23a2 2 0 0 1 2.11-.45c.86.32 1.75.54 2.65.66A2 2 0 0 1 22 16.92z"/></svg>Call</a>' +
+        '<button class="copy-btn" type="button" onclick="copyNumber(\'' + esc(c.phone) + '\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button></span>') +
+      row('Name', '<b>' + esc(c.name) + '</b>') +
+      row('Address', esc(c.address)) +
+      row('Product', esc(c.product)) +
+      row('Price', '<b>' + fmtPrice(c.price) + '</b>') +
+      row('Order Date', esc(c.createdAt || '—')) +
+      (c.totalOrders ? row('Total Orders', '<b>' + esc(c.totalOrders) + '</b>') : '') +
+      (c.deliveredOrders || c.deliveredOrders === 0 ? row('Delivered Orders', '<b>' + esc(c.deliveredOrders) + '</b>') : '') +
+      (c.courierRate ? row('Courier Success Rate', '<b>' + esc(c.courierRate) + '</b>') : '') +
+      (c.email ? row('Email', esc(c.email)) : '') +
+      (c.orderedProductsRaw ? row('Ordered Products', '<span style="text-align:right">' + esc(c.orderedProductsRaw) + '</span>') : '') +
+      row('Status', '<span class="badge ' + STATUS_META[c.status].badge + '">' + esc(c.status) + '</span>') +
+      (c.followUpDate ? row('Follow-up Date', '<b>' + esc(c.followUpDate) + '</b>') : '') +
+      (c.assignedTo ? row('Assigned To', '<b>' + esc(c.assignedTo) + '</b>') : '') +
+      row('Source', esc(c.source)) +
+      row('Last Note', esc(c.lastNote || '—') + (c.lastNoteBy ? ' <span style="color:#64748b">(' + esc(c.lastNoteBy) + (c.lastNoteAt ? ' · ' + esc(c.lastNoteAt) : '') + ')</span>' : ''));
+    const other = STATUS_LIST.filter(function (s) { return s !== c.status; });
+    document.getElementById('statusActions').innerHTML =
+      '<span style="font-size:13px;color:#64748b;align-self:center">Move to:</span>' +
+      other.map(function (s) {
+        if (s === 'Follow Up') return '<button class="btn-primary" type="button" onclick="showFollowUpPicker()">Mark as Follow Up</button>';
+        return '<button class="btn-primary" type="button" onclick="changeStatus(\'' + s + '\')">Mark as ' + s + '</button>';
+      }).join('');
+    document.getElementById('followUpPicker').classList.remove('show');
+    await loadEmployees();
+    renderAssign(c);
+    renderNotes(c.notes || []);
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+function row(label, value) {
+  return '<div class="row"><span>' + label + '</span><div>' + value + '</div></div>';
+}
+function backToList() {
+  showPage(STATUS_PAGES[currentStatus] || 'pending',
+    document.querySelector('.side-nav button[data-page="' + (STATUS_PAGES[currentStatus] || 'pending') + '"]'));
+}
+function copyNumber(phone) {
+  const done = function () { toast('Number copied: ' + phone); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(phone).then(done, function () { fallbackCopy(phone); done(); });
+  } else { fallbackCopy(phone); done(); }
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+}
+async function changeStatus(status) {
+  try {
+    await api('setStatus', { customerId: currentCustomerId, status: status, followUpDate: '' });
+    toast('Moved to ' + status);
+    await loadDetail(currentCustomerId);
+    loadList();
+  } catch (err) { toast(err.message, true); }
+}
+function showFollowUpPicker() {
+  const inp = document.getElementById('followUpDateInput');
+  if (currentCustomer && currentCustomer.followUpDate) inp.value = currentCustomer.followUpDate;
+  else inp.value = dhakaDateStr(1);
+  document.getElementById('followUpPicker').classList.add('show');
+  inp.focus();
+}
+function hideFollowUpPicker() { document.getElementById('followUpPicker').classList.remove('show'); }
+async function submitFollowUp() {
+  const date = document.getElementById('followUpDateInput').value;
+  if (!date) { toast('Please pick a follow-up date first', true); return; }
+  try {
+    await api('setStatus', { customerId: currentCustomerId, status: 'Follow Up', followUpDate: date });
+    toast('Moved to Follow Up on ' + date);
+    hideFollowUpPicker();
+    await loadDetail(currentCustomerId);
+    loadList();
+  } catch (err) { toast(err.message, true); }
+}
+function renderAssign(c) {
+  const box = document.getElementById('assignBox');
+  if (!box) return;
+  if (c.assignedTo) {
+    box.innerHTML = '<p style="font-size:14px">Assigned to: <b>' + esc(c.assignedTo) + '</b> &nbsp;<a href="javascript:void(0)" onclick="showAssignForm()" style="color:#2563eb;font-size:13px">Change</a></p>';
+  } else {
+    showAssignForm(c);
+  }
+}
+function showAssignForm(c) {
+  const box = document.getElementById('assignBox');
+  if (!box) return;
+  const cur = (c && c.assignedTo) || (currentCustomer && currentCustomer.assignedTo) || '';
+  box.innerHTML = '<p class="hint">' + (cur ? 'Assigned to <b>' + esc(cur) + '</b>. Pick another member to change it.' : 'Not assigned yet. Pick a member — once assigned, it sticks and only the assignee shows here.') + '</p>' +
+    '<div class="form-grid" style="margin-top:10px;max-width:420px"><div><label>Assign to *</label><select id="assignTo"><option value="">Select a member...</option></select></div>' +
+    '<button class="btn-primary" type="button" onclick="assignCustomer()">Assign</button></div>';
+  const sel = document.getElementById('assignTo');
+  if (sel) sel.innerHTML = '<option value="">Select a member...</option>' + employees.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
+}
+async function assignCustomer() {
+  const sel = document.getElementById('assignTo');
+  const name = sel ? sel.value : '';
+  if (!name) { toast('Please select a member first', true); return; }
+  try {
+    await api('setStatus', { customerId: currentCustomerId, status: (currentCustomer && currentCustomer.status) || 'Pending', assignedTo: name, followUpDate: (currentCustomer && currentCustomer.followUpDate) || '' });
+    toast('Assigned to ' + name);
+    await loadDetail(currentCustomerId);
+  } catch (err) { toast(err.message, true); }
+}
+function renderNotes(notes) {
+  const box = document.getElementById('notesList');
+  if (!notes.length) { box.innerHTML = '<p class="hint" style="margin-top:12px">No notes yet for this customer.</p>'; return; }
+  box.innerHTML = notes.map(function (n) {
+    return '<div class="note-item"><div class="note-head"><b>' + esc(n.by) + '</b><span>' + esc(n.at) + '</span></div><p>' + esc(n.note) + '</p></div>';
+  }).join('');
+}
+async function submitNote(e) {
+  e.preventDefault();
+  const by = document.getElementById('noteBy').value;
+  const note = document.getElementById('noteText').value.trim();
+  if (!by) { toast('Please select your name first', true); return; }
+  if (!note) { toast('Please write a note first', true); return; }
+  try {
+    await api('addNote', { customerId: currentCustomerId, note: note, by: by });
+    document.getElementById('noteText').value = '';
+    toast('Note saved');
+    await loadDetail(currentCustomerId);
+  } catch (err) { toast(err.message, true); }
+}
+
+/* ===== Import ===== */
+function parseRows(text) {
+  const lines = String(text || '').split(/\r?\n/).filter(function (l) { return l.trim() !== ''; });
+  return lines.map(function (line) {
+    const parts = line.indexOf('\t') !== -1 ? line.split('\t') : splitCsvLine(line);
+    while (parts.length < 14) parts.push('');
+    return parts.slice(0, 14);
+  });
+}
+function splitCsvLine(line) {
+  const out = []; let cur = ''; let inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') { inQ = !inQ; }
+    else if (ch === ',' && !inQ) { out.push(cur); cur = ''; }
+    else cur += ch;
+  }
+  out.push(cur);
+  return out.map(function (s) { return s.trim().replace(/^"|"$/g, ''); });
+}
+/* ===== Dimension file parsers (XLSX / CSV, matched by header name) ===== */
+function colByName(headers, row, names) {
+  for (let i = 0; i < headers.length; i++) {
+    const h = String(headers[i] || '').trim().toLowerCase();
+    if (names.some(function (n) { return h === n.toLowerCase(); })) return row[i] == null ? '' : String(row[i]).trim();
+  }
+  return '';
+}
+function dmyToIso(dmy) {
+  const m = String(dmy || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (!m) return '';
+  return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+}
+function parseOrderedProducts(cell) {
+  const raw = String(cell || '').trim();
+  if (!raw) return { product: '', price: 0, createdAt: '', raw: '' };
+  const entries = raw.split(/,\s*(?=\d{1,2}\/\d{1,2}\/\d{4}\s*-)/);
+  let total = 0; const names = []; let firstDate = '';
+  entries.forEach(function (entry, idx) {
+    const m = entry.trim().match(/^(\d{1,2}\/\d{1,2}\/\d{4})\s*-\s*(.+?)\s*(?:\[[^\]]*\])?\s*\(\s*(\d+(?:\.\d+)?)\s*x\s*(\d+)\s*\)\s*$/);
+    if (m) {
+      if (idx === 0) firstDate = dmyToIso(m[1]);
+      names.push(m[2].trim());
+      total += Number(m[3]) * Number(m[4]);
+    } else {
+      const d = entry.trim().match(/^(\d{1,2}\/\d{1,2}\/\d{4})\s*-\s*(.+)$/);
+      if (d) { if (idx === 0) firstDate = dmyToIso(d[1]); names.push(d[2].trim()); }
+    }
+  });
+  return { product: names.join(', '), price: total, createdAt: firstDate, raw: raw };
+}
+function parseNotesCell(cell) {
+  const raw = String(cell || '').trim();
+  if (!raw) return [];
+  return raw.split(/\s*\|\s*/).map(function (entry) {
+    const m = entry.trim().match(/^(\d{1,2}\/\d{1,2}\/\d{4}\s+\d{1,2}:\d{2}\s*(?:am|pm))\s*-\s*(.*?)(?:\s*\(By:\s*(.*?)\)\s*)?$/i);
+    if (m) return { note: m[2].trim(), by: (m[3] || '').trim(), at: m[1].trim() };
+    return { note: entry.trim(), by: '', at: '' };
+  }).filter(function (n) { return n.note !== ''; });
+}
+function mapDimensionRows(headers, rows) {
+  return rows.map(function (row) {
+    const name = colByName(headers, row, ['Name']);
+    const phone = colByName(headers, row, ['Mobile Number', 'Mobile', 'Phone']);
+    if (!phone && !name) return null;
+    const prod = parseOrderedProducts(colByName(headers, row, ['Ordered Products']));
+    const notes = parseNotesCell(colByName(headers, row, ['Notes']));
+    const tag = colByName(headers, row, ['Tag']);
+    return {
+      phone: phone, name: name,
+      address: colByName(headers, row, ['Address']),
+      email: colByName(headers, row, ['Email']),
+      totalOrders: colByName(headers, row, ['Number of Orders']),
+      deliveredOrders: colByName(headers, row, ['Delivered/Complected Orders', 'Delivered/Completed Orders']),
+      courierRate: colByName(headers, row, ['Courier Success Rate']),
+      product: prod.product, price: prod.price, createdAt: prod.createdAt,
+      orderedProductsRaw: prod.raw,
+      status: STATUS_LIST.indexOf(tag) !== -1 ? tag : 'Pending',
+      notes: notes,
+      lastNote: notes.length ? notes[0].note : '',
+      lastNoteBy: notes.length ? notes[0].by : '',
+      lastNoteAt: notes.length ? notes[0].at : ''
+    };
+  }).filter(function (r) { return r && r.phone; });
+}
+async function uploadFileAuto() {
+  const file = document.getElementById('autoFile').files[0];
+  const prog = document.getElementById('uploadProgress');
+  if (!file) { toast('Please choose an XLSX or CSV file first', true); return; }
+  if (!API_URL) { toast('API_URL is not set yet — paste the deployed Apps Script URL in index.html', true); return; }
+  prog.textContent = 'Reading file...';
+  let headers = []; let rows = [];
+  try {
+    const isXlsx = /\.xlsx?$/i.test(file.name);
+    if (isXlsx) {
+      if (typeof XLSX === 'undefined') throw new Error('SheetJS (XLSX) library did not load — check your internet connection and try again');
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+      if (!aoa.length) throw new Error('The file is empty');
+      headers = aoa[0].map(function (h) { return String(h || '').trim(); });
+      rows = aoa.slice(1);
+    } else {
+      const text = await file.text();
+      const parsed = parseRows(text);
+      if (!parsed.length) throw new Error('The file is empty');
+      headers = parsed[0].map(function (h) { return String(h || '').trim(); });
+      rows = parsed.slice(1);
+    }
+  } catch (err) { prog.textContent = ''; toast(err.message, true); return; }
+  const customers = mapDimensionRows(headers, rows);
+  if (!customers.length) { prog.textContent = ''; toast('No customers found in the file — check the headers (Name, Mobile Number, ...)', true); return; }
+  const BATCH = 500;
+  let imported = 0, skipped = 0;
+  prog.textContent = 'Imported 0 of ' + customers.length + '...';
+  try {
+    for (let i = 0; i < customers.length; i += BATCH) {
+      const batch = customers.slice(i, i + BATCH);
+      const data = await api('importRows', { rows: batch });
+      imported += data.imported || 0; skipped += data.skipped || 0;
+      prog.textContent = 'Imported ' + (imported + skipped) + ' of ' + customers.length + '...';
+    }
+  } catch (err) { prog.textContent = ''; toast(err.message, true); return; }
+  prog.textContent = 'Done: ' + imported + ' imported, ' + skipped + ' skipped (duplicate phone).';
+  toast('Import done: ' + imported + ' imported, ' + skipped + ' skipped');
+  document.getElementById('autoFile').value = '';
+  loadList();
+}
+async function submitPaste(e) {
+  e.preventDefault();
+  const text = document.getElementById('pasteData').value;
+  let rowsData = parseRows(text);
+  if (rowsData.length && /phone/i.test(rowsData[0][1] || '')) rowsData = rowsData.slice(1);
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'pasteToData', rows: rowsData })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Request failed');
+    document.getElementById('pasteData').value = '';
+    toast(rowsData.length + ' rows saved to the Data tab — now press Run Import');
+  } catch (err) { toast(err.message, true); }
+}
+function uploadCsv() {
+  const file = document.getElementById('csvFile').files[0];
+  if (!file) { toast('Please choose a CSV file first', true); return; }
+  const reader = new FileReader();
+  reader.onload = function () {
+    let rowsData = parseRows(reader.result);
+    if (rowsData.length && /phone/i.test(rowsData[0][1] || '')) rowsData = rowsData.slice(1);
+    document.getElementById('pasteData').value = rowsData.map(function (r) { return r.join('\t'); }).join('\n');
+    toast(rowsData.length + ' rows loaded from CSV — press "Save to Data Tab", then Run Import');
+  };
+  reader.readAsText(file);
+}
+async function runImport() {
+  try {
+    const data = await api('runImport', {});
+    document.getElementById('importResult').textContent = data.message || (data.imported + ' imported, ' + data.skipped + ' skipped');
+    toast(data.message || 'Import done');
+    loadList();
+  } catch (err) { toast(err.message, true); }
+}
+
+(function init() {
+  if (localStorage.getItem('blucareSidebarCollapsed') === '1') document.body.classList.add('sidebar-collapsed');
+  if (!API_URL) {
+    document.getElementById('apiBanner').classList.add('show');
+    setConnected(false, 'API URL not set');
+    document.getElementById('listBody').innerHTML = '<tr><td colspan="7" class="empty">Paste the deployed Apps Script URL into API_URL in index.html first.</td></tr>';
+    return;
+  }
+  loadDashboard();
+})();
+</script>
+</body>
+</html>
