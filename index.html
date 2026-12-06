@@ -203,7 +203,12 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
 .call-btn:hover { background: #14532d; }
 .copy-btn { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
 .copy-btn:hover { background: #f8fafc; }
-.status-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.status-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; max-width: 420px; }
+.status-actions label { font-size: 13px; color: #334155; font-weight: 600; }
+.status-actions select { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; font-size: 14px; outline: none; width: 100%; }
+.status-actions .btn-primary:disabled { opacity: .65; cursor: wait; }
+.spinner { display: inline-block; width: 15px; height: 15px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; vertical-align: -2px; margin-right: 7px; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .note-item { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
 .note-item .note-head { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: #64748b; margin-bottom: 6px; flex-wrap: wrap; }
 .note-item .note-head b { color: #0f172a; font-size: 13px; }
@@ -450,10 +455,19 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
         <div class="card bz-card">
           <h3>Ordered Products</h3>
           <div class="table-wrap bz-inner"><table>
-            <thead><tr><th>NAME</th><th>VARIANT</th><th>UNIT PRICE</th><th>QUANTITY</th><th>DISCOUNT</th><th>SUBTOTAL</th></tr></thead>
+            <thead><tr><th>DATE</th><th>NAME</th><th>VARIANT</th><th>UNIT PRICE</th><th>QUANTITY</th><th>DISCOUNT</th><th>SUBTOTAL</th></tr></thead>
             <tbody id="productsBody"></tbody>
           </table></div>
           <div class="products-total" id="productsTotal"></div>
+        </div>
+        <div class="card bz-card">
+          <h3>Products Taken <span id="productsTakenCount" style="font-size:13px;color:#64748b;font-weight:400"></span></h3>
+          <p class="hint">How many products this customer has taken so far, and on which dates.</p>
+          <div class="table-wrap bz-inner" style="margin-top:12px"><table>
+            <thead><tr><th>DATE</th><th>PRODUCT</th><th>QTY</th><th>PRICE</th><th>SUBTOTAL</th></tr></thead>
+            <tbody id="takenBody"></tbody>
+          </table></div>
+          <div class="products-total" id="takenTotal"></div>
         </div>
         <div class="card bz-card" id="notesCard">
           <div class="card-head-row"><h3>Order Notes</h3><button class="btn-primary btn-sm" type="button" onclick="document.getElementById('noteText').focus()">+ Add Note</button></div>
@@ -1063,11 +1077,11 @@ async function loadDetail(id) {
     renderFeedback(c);
     const other = STATUS_LIST.filter(function (s) { return s !== c.status; });
     document.getElementById('statusActions').innerHTML =
-      '<span style="font-size:13px;color:#64748b;align-self:center">Move to:</span>' +
-      other.map(function (s) {
-        if (s === 'Follow Up') return '<button class="btn-primary" type="button" onclick="showFollowUpPicker()">Mark as Follow Up</button>';
-        return '<button class="btn-primary" type="button" onclick="changeStatus(\'' + s + '\')">Mark as ' + s + '</button>';
-      }).join('');
+      '<label for="statusSelect">Change Status</label>' +
+      '<select id="statusSelect" onchange="onStatusSelectChange()"><option value="">Select status...</option>' +
+      other.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('') +
+      '</select>' +
+      '<div><button class="btn-primary" type="button" id="statusSubmitBtn" onclick="submitStatusChange()">Submit</button></div>';
     document.getElementById('followUpPicker').classList.remove('show');
     deleteCustomerArmed = false;
     const delBtn = document.getElementById('deleteCustomerBtn');
@@ -1132,13 +1146,33 @@ function renderProducts(c) {
   const body = document.getElementById('productsBody');
   const total = Number(c.price) || 0;
   if (!items.length) {
-    body.innerHTML = '<tr><td>' + esc(c.product || c.orderedProductsRaw || '—') + '</td><td>—</td><td>' + fmtPrice(total) + '</td><td>1</td><td>0.00</td><td><b>' + fmtPrice(total) + '</b></td></tr>';
+    body.innerHTML = '<tr><td>' + esc(c.createdAt || '—') + '</td><td>' + esc(c.product || c.orderedProductsRaw || '—') + '</td><td>—</td><td>' + fmtPrice(total) + '</td><td>1</td><td>0.00</td><td><b>' + fmtPrice(total) + '</b></td></tr>';
   } else {
     body.innerHTML = items.map(function (it) {
-      return '<tr><td><b>' + esc(it.name) + '</b><div class="small-grey">' + it.qty + ' Pcs/Unit</div></td><td>' + esc(it.code || '—') + '</td><td>' + fmtPrice(it.price) + '</td><td>' + it.qty + '</td><td>0.00</td><td><b>' + fmtPrice(it.price * it.qty) + '</b></td></tr>';
+      return '<tr><td>' + esc(it.date || c.createdAt || '—') + '</td><td><b>' + esc(it.name) + '</b><div class="small-grey">' + it.qty + ' Pcs/Unit</div></td><td>' + esc(it.code || '—') + '</td><td>' + fmtPrice(it.price) + '</td><td>' + it.qty + '</td><td>0.00</td><td><b>' + fmtPrice(it.price * it.qty) + '</b></td></tr>';
     }).join('');
   }
   document.getElementById('productsTotal').innerHTML = '<span>Grand Total</span><b>' + fmtPrice(total) + '</b>';
+  renderProductsTaken(c, items);
+}
+function renderProductsTaken(c, items) {
+  const box = document.getElementById('takenBody');
+  const countEl = document.getElementById('productsTakenCount');
+  const totalEl = document.getElementById('takenTotal');
+  if (!box) return;
+  const list = (items && items.length) ? items : [];
+  const totalQty = list.reduce(function (a, it) { return a + (Number(it.qty) || 0); }, 0);
+  const totalAmt = list.reduce(function (a, it) { return a + (Number(it.price) || 0) * (Number(it.qty) || 0); }, 0);
+  if (countEl) countEl.textContent = list.length ? '— ' + totalQty + ' pcs in ' + list.length + ' order' + (list.length > 1 ? 's' : '') : '';
+  if (!list.length) {
+    box.innerHTML = '<tr><td colspan="5" class="empty">No products taken yet.</td></tr>';
+    if (totalEl) totalEl.innerHTML = '';
+    return;
+  }
+  box.innerHTML = list.map(function (it) {
+    return '<tr><td>' + esc(it.date || c.createdAt || '—') + '</td><td><b>' + esc(it.name) + '</b>' + (it.code ? '<div class="small-grey">' + esc(it.code) + '</div>' : '') + '</td><td>' + it.qty + '</td><td>' + fmtPrice(it.price) + '</td><td><b>' + fmtPrice(it.price * it.qty) + '</b></td></tr>';
+  }).join('');
+  if (totalEl) totalEl.innerHTML = '<span>Total Taken</span><b>' + totalQty + ' pcs &nbsp;·&nbsp; ' + fmtPrice(totalAmt) + '</b>';
 }
 function sumRow(label, value, bold) {
   const st = bold ? ' style="font-weight:700"' : '';
@@ -1153,6 +1187,7 @@ function renderSummary(c) {
     '<div class="sum-line">Assigned To: <b>' + esc(c.assignedTo || 'All Employees') + '</b></div>' +
     '<div class="sum-line">Follow-ups: <b>' + esc(c.followUpDate || '—') + '</b></div>' +
     '<div class="sum-line">Follow-up Date: <b>' + esc(c.followUpDate || '—') + '</b></div>' +
+    '<div class="sum-line">Products Taken: <b>' + (function () { var its = parseOrderedProductItems(c.orderedProductsRaw || ''); var q = its.reduce(function (a, it) { return a + (Number(it.qty) || 0); }, 0); return its.length ? q + ' pcs in ' + its.length + ' order' + (its.length > 1 ? 's' : '') : '0'; })() + '</b></div>' +
     '<table class="sum-table"><tbody>' +
     sumRow('Subtotal:', fmtPrice(total)) +
     sumRow('Discount:', '0') +
@@ -1198,6 +1233,31 @@ function fallbackCopy(text) {
   try { document.execCommand('copy'); } catch (e) {}
   document.body.removeChild(ta);
 }
+function onStatusSelectChange() {
+  const sel = document.getElementById('statusSelect');
+  if (sel && sel.value === 'Follow Up') showFollowUpPicker();
+  else hideFollowUpPicker();
+}
+function setStatusSubmitting(on) {
+  const btn = document.getElementById('statusSubmitBtn');
+  if (!btn) return;
+  btn.disabled = on;
+  btn.innerHTML = on ? '<span class="spinner"></span>Submitting...' : 'Submit';
+}
+async function submitStatusChange() {
+  const sel = document.getElementById('statusSelect');
+  const status = sel ? sel.value : '';
+  if (!status) { toast('Please select a status first', true); return; }
+  if (status === 'Follow Up') { submitFollowUp(); return; }
+  setStatusSubmitting(true);
+  try {
+    await api('setStatus', { customerId: currentCustomerId, status: status, followUpDate: '' });
+    toast('Moved to ' + status);
+    await loadDetail(currentCustomerId);
+    loadList();
+  } catch (err) { toast(err.message, true); }
+  setStatusSubmitting(false);
+}
 async function changeStatus(status) {
   try {
     await api('setStatus', { customerId: currentCustomerId, status: status, followUpDate: '' });
@@ -1217,6 +1277,7 @@ function hideFollowUpPicker() { document.getElementById('followUpPicker').classL
 async function submitFollowUp() {
   const date = document.getElementById('followUpDateInput').value;
   if (!date) { toast('Please pick a follow-up date first', true); return; }
+  setStatusSubmitting(true);
   try {
     await api('setStatus', { customerId: currentCustomerId, status: 'Follow Up', followUpDate: date });
     toast('Moved to Follow Up on ' + date);
@@ -1224,6 +1285,7 @@ async function submitFollowUp() {
     await loadDetail(currentCustomerId);
     loadList();
   } catch (err) { toast(err.message, true); }
+  setStatusSubmitting(false);
 }
 function renderAssign(c) {
   const box = document.getElementById('assignBox');
