@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BluCare — Telesales CRM</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="logo-180.png">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
@@ -57,7 +59,7 @@ body.sidebar-collapsed .side-foot button svg { margin-right: 0 !important; }
 .page { display: none; }
 .page.active { display: block; }
 .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 16px; }
-.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; }
+.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px 20px; }
 .card .label { font-size: 13px; color: #64748b; font-weight: 500; }
 .card .value { font-size: 28px; font-weight: 700; margin-top: 8px; color: #0f172a; }
 .card .value.amber { color: #b45309; }
@@ -78,7 +80,9 @@ body.sidebar-collapsed .side-foot button svg { margin-right: 0 !important; }
 .form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus { border-color: #2563eb; }
 .hint { font-size: 13px; color: #64748b; line-height: 1.6; }
 .btn-primary { background: #2563eb; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
-.btn-primary:hover { background: #1d4ed8; }
+.btn-primary:hover { background: #1e40af; }
+.btn-blue { background: #2563eb; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.btn-blue:hover { background: #1e40af; }
 .btn-primary:disabled { opacity: .6; cursor: wait; }
 .btn-green { background: #166534; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
 .btn-green:hover { background: #14532d; }
@@ -87,7 +91,7 @@ body.sidebar-collapsed .side-foot button svg { margin-right: 0 !important; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
 th { color: #64748b; font-size: 12px; font-weight: 600; }
-.table-wrap { overflow-x: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 6px 12px; margin-bottom: 16px; }
+.table-wrap { overflow-x: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 12px; margin-bottom: 16px; }
 .table-wrap tbody tr { cursor: pointer; }
 .table-wrap tbody tr:hover { background: #f8fafc; }
 .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
@@ -95,7 +99,7 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
 .badge.green { background: #dcfce7; color: #166534; }
 .badge.grey { background: #e2e8f0; color: #334155; }
 .badge.blue { background: #dbeafe; color: #1d4ed8; }
-.badge.purple { background: #ede9fe; color: #5b21b6; }
+.badge.red { background: #fee2e2; color: #b91c1c; }
 .filter-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
 .filter-row .search { margin-bottom: 0; flex: 1; min-width: 200px; }
 .filter-row label { font-size: 13px; color: #64748b; font-weight: 500; }
@@ -108,6 +112,18 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
 .kpi-grid .card { cursor: pointer; }
 .kpi-grid .card:hover { border-color: #2563eb; }
 .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+/* Today Best Performer leaderboard — coloured LEFT border per rank */
+.top-emp-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #e2e8f0; border-left: 4px solid #e2e8f0; border-radius: 8px; margin-bottom: 10px; background: #fff; }
+.top-emp-row .rank { font-size: 20px; font-weight: 700; color: #64748b; min-width: 28px; text-align: center; }
+.top-emp-row .emp-name { font-weight: 700; font-size: 15px; }
+.top-emp-row .emp-amount { margin-left: auto; text-align: right; font-weight: 700; font-size: 15px; color: #1d4ed8; white-space: nowrap; }
+.top-emp-row .emp-amount span { display: block; font-size: 12px; color: #64748b; font-weight: 500; margin-top: 2px; }
+.top-emp-row.rank-1 { border-left-color: #d97706; background: #fef3c7; }
+.top-emp-row.rank-1 .rank { color: #92400e; }
+.top-emp-row.rank-2 { border-left-color: #1d4ed8; background: #dbeafe; }
+.top-emp-row.rank-2 .rank { color: #1d4ed8; }
+.top-emp-row.rank-3 { border-left-color: #ca8a04; background: #fef9c3; }
+.top-emp-row.rank-3 .rank { color: #a16207; }
 @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } }
 .followup-picker { display: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-top: 12px; }
 .followup-picker.show { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
@@ -119,6 +135,64 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
 .pager span { font-size: 13px; color: #64748b; }
 .pager button { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
 .pager button:disabled { opacity: .5; cursor: default; }
+
+/* ===== BizMation style ===== */
+.topbar { background: #1d4ed8; color: #fff; border-radius: 8px; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+.topbar b { font-size: 17px; }
+.topbar .topbar-sub { font-size: 12px; color: #dbeafe; margin-left: 8px; }
+.topbar-right { font-size: 11px; color: #dbeafe; letter-spacing: 1.5px; font-weight: 600; }
+.bz-card { border-radius: 8px; margin-bottom: 16px; }
+.bz-card h3 { font-size: 15px; font-weight: 700; }
+.card-head-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.btn-sm { padding: 7px 12px; font-size: 13px; }
+.detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+.detail-right .summary-card { position: sticky; top: 16px; }
+.ship-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+.ship-field.wide { grid-column: span 2; }
+.ship-field label { display: block; font-size: 12px; color: #64748b; font-weight: 600; margin-bottom: 5px; }
+.ship-val { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 9px 10px; font-size: 14px; min-height: 38px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mini-btn { display: inline-flex; align-items: center; border-radius: 6px; padding: 5px 9px; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; border: 0; }
+.mini-btn.wa { background: #22c55e; color: #fff; }
+.courier-flex { display: flex; gap: 20px; align-items: flex-start; margin-top: 12px; flex-wrap: wrap; }
+.courier-table { flex: 1; min-width: 260px; }
+.score-bar { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 6px 0 4px; }
+.score-bar div { height: 100%; background: #16a34a; }
+.score-line { font-size: 12px; color: #64748b; }
+.score-line .su { color: #16a34a; font-weight: 600; }
+.score-line .fa { color: #dc2626; font-weight: 600; }
+.rings { display: flex; gap: 18px; }
+.ring { text-align: center; }
+.ring-label { display: flex; flex-direction: column; font-size: 12px; color: #64748b; margin-top: 4px; line-height: 1.5; }
+.ring-label b { color: #0f172a; font-size: 13px; }
+.products-total { display: flex; justify-content: space-between; font-size: 15px; padding: 10px 4px 0; border-top: 1px solid #e2e8f0; margin-top: 8px; }
+.sum-id { font-size: 15px; margin-bottom: 8px; }
+.sum-line { font-size: 13px; color: #334155; padding: 3px 0; }
+.sum-table { margin-top: 12px; }
+.sum-table td { border-bottom: 1px solid #f1f5f9; padding: 8px 4px; font-size: 14px; }
+.bz-inner { border: 0; border-radius: 0; padding: 0; margin-bottom: 0; }
+.bz-inner table { min-width: 0; }
+.small-grey { font-size: 12px; color: #64748b; }
+.sl { font-size: 12px; color: #64748b; margin-top: 4px; }
+.prod-line { margin-top: 6px; font-size: 13px; line-height: 1.5; }
+.cust-name { color: #1d4ed8; font-weight: 700; text-decoration: none; font-size: 14px; }
+.cust-name:hover { text-decoration: underline; }
+.phone-box { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 5px 8px; margin-top: 6px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mini-ic { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; border-radius: 5px; font-size: 11px; font-weight: 700; color: #fff; border: 0; cursor: pointer; text-decoration: none; padding: 0 6px; }
+.mini-ic.wa { background: #22c55e; }
+.mini-ic.call { background: #2563eb; }
+.mini-ic.copy { background: #64748b; }
+.note-count-btn, .note-add-btn { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; padding: 5px 8px; font-size: 13px; cursor: pointer; color: #1d4ed8; font-weight: 600; }
+.note-add-btn { color: #2563eb; font-size: 16px; padding: 2px 10px; line-height: 1; }
+.date-cell { white-space: nowrap; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; }
+.addr-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; line-height: 1.5; max-width: 220px; }
+.sum-cell { font-size: 13px; line-height: 1.7; white-space: nowrap; }
+.sum-cell .blue { color: #1d4ed8; }
+.sum-cell .red { color: #dc2626; }
+.bz-table table { min-width: 1080px; }
+@media (max-width: 1100px) { .detail-layout { grid-template-columns: 1fr; } .detail-right .summary-card { position: static; } }
+@media (max-width: 900px) { .ship-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .ship-grid { grid-template-columns: 1fr; } .ship-field.wide { grid-column: span 1; } }
+
 /* Detail view */
 .detail-grid { display: grid; gap: 8px; margin-top: 12px; }
 .detail-grid .row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
@@ -136,6 +210,32 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
 .note-item p { font-size: 14px; line-height: 1.6; }
 #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 999px; font-size: 14px; display: none; z-index: 99; box-shadow: 0 8px 30px rgba(0,0,0,.3); max-width: 92vw; text-align: center; }
 #toast.err { background: #991b1b; }
+.btn-danger { background: #dc2626; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.btn-danger:hover { background: #b91c1c; }
+.btn-danger.btn-sm { padding: 7px 12px; font-size: 13px; }
+.search-row { display: flex; justify-content: flex-start; margin-bottom: 16px; }
+.global-search-wrap { position: relative; width: 320px; max-width: 100%; }
+.global-search-wrap input { width: 100%; background: #fff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 8px 10px; font-size: 13px; outline: none; color: #0f172a; }
+.global-search-wrap input:focus { border-color: #93c5fd; }
+.global-search-results { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: #fff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.18); z-index: 80; max-height: 360px; overflow-y: auto; }
+.global-search-result { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; font-size: 14px; border-bottom: 1px solid #f1f5f9; }
+.global-search-result:hover { background: #eff6ff; }
+.global-search-result .gs-phone { color: #64748b; font-size: 13px; }
+.bulk-bar { display: none; background: #dbeafe; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 12px; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.bulk-bar.show { display: flex; }
+.bulk-bar select, .bulk-bar input[type="date"] { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 12px; font-size: 14px; outline: none; }
+.bulk-bar .bulk-label { font-size: 14px; font-weight: 600; color: #1e40af; }
+.note-edit-textarea { width: 100%; min-height: 64px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; font-size: 14px; font-family: inherit; }
+.edited-tag { font-size: 12px; color: #64748b; }
+.history-item { border-bottom: 1px solid #f1f5f9; padding: 10px 0; font-size: 14px; line-height: 1.6; }
+.history-item:last-child { border-bottom: 0; }
+.history-item .hist-meta { font-size: 12px; color: #64748b; }
+.report-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 900px) { .report-cards { grid-template-columns: repeat(2, 1fr); } }
+.report-section { margin-bottom: 20px; }
+.report-section h4 { font-size: 15px; margin-bottom: 10px; }
+.followup-due-row { cursor: pointer; }
+
 @media (max-width: 900px) {
   body { flex-direction: column; overflow-x: hidden; }
   .sidebar { width: 264px; max-width: 82vw; height: 100dvh; position: fixed; left: 0; top: 0; bottom: 0; transform: translateX(-105%); transition: transform .25s ease; z-index: 50; box-shadow: 0 0 40px rgba(0,0,0,.35); }
@@ -147,7 +247,7 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
   body.sidebar-collapsed .side-nav button { font-size: 14px; gap: 10px; justify-content: flex-start; padding: 10px 12px; }
   body.sidebar-collapsed .side-foot button { font-size: 13px; padding: 10px; }
   body.sidebar-open .sidebar-overlay { display: block; position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 40; }
-  .mobile-topbar { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 60; background: #0f172a; color: #fff; padding: 10px 14px; }
+  .mobile-topbar { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 60; background: #1d4ed8; color: #fff; padding: 10px 14px; }
   .mobile-topbar .menu-btn { width: 40px; height: 40px; min-width: 40px; }
   .mobile-topbar b { font-size: 17px; }
   .mobile-topbar span { font-size: 11px; color: #cbd5e1; display: block; line-height: 1.3; }
@@ -197,6 +297,12 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
       <button data-page="delivered" onclick="showPage('delivered', this)"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>Delivered<span class="count" id="countDelivered">0</span></button>
       <button data-page="follow-up" onclick="showPage('follow-up', this)"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span>Follow Up<span class="count" id="countFollowUp">0</span></button>
       <button data-page="others" onclick="showPage('others', this)"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>Others<span class="count" id="countOthers">0</span></button>
+      <button data-page="cancel" onclick="showPage('cancel', this)"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6"/><path d="M9 9l6 6"/></svg></span>Cancel<span class="count" id="countCancel">0</span></button>
+    </nav>
+    <div class="side-label">REPORTS</div>
+    <nav class="side-nav">
+      <button data-page="reports" onclick="showPage('reports', this)"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></span>Reports</button>
+      <button data-page="activity" onclick="showPage('activity', this)"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Activity Log</button>
     </nav>
     <div class="side-label">SETUP</div>
     <nav class="side-nav">
@@ -211,6 +317,8 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
 </aside>
 
 <main class="main">
+  <div class="topbar"><div><b>BluCare</b><span class="topbar-sub">Telesales CRM &middot; BuzzBlu Hub</span></div><div class="topbar-right">CUSTOMER MANAGEMENT</div></div>
+  <div class="search-row"><div class="global-search-wrap"><input type="text" id="globalSearch" placeholder="Search all customers..." autocomplete="off" oninput="onGlobalSearchInput()" onkeydown="if(event.key==='Enter'){doGlobalSearch();}"><div class="global-search-results" id="globalSearchResults" style="display:none"></div></div></div>
   <div class="banner" id="apiBanner"><b>API is not connected.</b> Paste the deployed Apps Script Web App URL into <b>API_URL</b> in index.html first. Steps: paste Code.gs in Apps Script, run <b>setupBluCareSheet</b>, Deploy &gt; New deployment, then paste the new exec URL here.</div>
 
   <!-- ===== DASHBOARD PAGE ===== -->
@@ -231,11 +339,12 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
       <div class="card" onclick="showPage('delivered', document.querySelector('.side-nav button[data-page=delivered]'))"><div class="label">Delivered</div><div class="value green" id="kpiDelivered">0</div><div class="sub">Order delivered</div></div>
       <div class="card" onclick="showPage('follow-up', document.querySelector('.side-nav button[data-page=follow-up]'))"><div class="label">Follow Up</div><div class="value amber" id="kpiFollowUp">0</div><div class="sub">Follow-ups scheduled</div></div>
       <div class="card" onclick="showPage('others', document.querySelector('.side-nav button[data-page=others]'))"><div class="label">Others</div><div class="value blue" id="kpiOthers">0</div><div class="sub">Old confirmed / completed</div></div>
+      <div class="card" onclick="showPage('cancel', document.querySelector('.side-nav button[data-page=cancel]'))"><div class="label">Cancel</div><div class="value" id="kpiCancel" style="color:#b91c1c">0</div><div class="sub">Cancelled orders</div></div>
       <div class="card"><div class="label">Total Customers</div><div class="value" id="kpiTotal">0</div><div class="sub">All customers in the sheet</div></div>
     </div>
     <div class="charts-grid">
-      <div class="card"><h3>Customers by Status</h3><p class="hint" id="statusChartEmpty" style="display:none">No data yet.</p><div style="height:280px"><canvas id="statusChart"></canvas></div></div>
-      <div class="card"><h3>Follow-ups — Next 7 Days</h3><p class="hint" id="followUpChartEmpty" style="display:none">No follow-ups scheduled.</p><div style="height:280px"><canvas id="followUpChart"></canvas></div></div>
+      <div class="card"><h3>Day by Day Sales</h3><p class="hint">Confirmed amount per day — last 14 days.</p><p class="hint" id="dailySalesEmpty" style="display:none">No confirms in the last 14 days yet.</p><div style="height:280px"><canvas id="dailySalesChart"></canvas></div></div>
+      <div class="card"><h3>Today Best Performer</h3><p class="hint">Top employees by confirmed orders today.</p><div id="topEmployeesList"></div></div>
     </div>
   </section>
 
@@ -245,6 +354,7 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
       <div><h2 id="listTitle">Pending</h2><p id="listSub">Customers to call today — called and not yet confirmed.</p></div>
       <div class="head-actions">
         <span class="pill"><span class="dot" id="connDot"></span><span id="connText">Connecting to Google Sheets...</span></span>
+        <button class="btn-refresh" type="button" onclick="exportCustomersCsv()">Export CSV</button>
         <button class="btn-refresh" type="button" onclick="loadList()">Refresh</button>
       </div>
     </div>
@@ -260,10 +370,27 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
       <span class="hint" id="followUpCountLine" style="margin:0"></span>
       <span class="assign-line" id="followUpAssignLine"></span>
     </div>
-    <div class="table-wrap">
+    <div class="bulk-bar" id="bulkBar">
+      <span class="bulk-label" id="bulkCountLabel">0 selected</span>
+      <select id="bulkStatus" onchange="onBulkStatusChange()">
+        <option value="">Move to status...</option>
+        <option value="Pending">Pending</option>
+        <option value="Call Not Received">Call Not Received</option>
+        <option value="Processing">Processing</option>
+        <option value="Inquirer">Inquirer</option>
+        <option value="Confirm">Confirm</option>
+        <option value="Delivered">Delivered</option>
+        <option value="Follow Up">Follow Up</option>
+        <option value="Others">Others</option>
+      </select>
+      <input type="date" id="bulkFollowUpDate" style="display:none">
+      <button class="btn-blue btn-sm" type="button" id="bulkApplyBtn" onclick="applyBulkStatus()">Apply to 0 selected</button>
+      <button class="btn-ghost btn-sm" type="button" onclick="clearBulkSelection()">Clear selection</button>
+    </div>
+    <div class="table-wrap bz-table">
       <table>
-        <thead><tr><th>ID</th><th>Phone</th><th>Name</th><th>Address</th><th>Product</th><th>Price</th><th>Status</th></tr></thead>
-        <tbody id="listBody"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody>
+        <thead><tr><th>Status</th><th><input type="checkbox" id="selectAll" onclick="toggleSelectAll(this)" title="Select all"></th><th>Notes</th><th>ID &amp; Products</th><th>Name &amp; Number</th><th>Date</th><th>Address</th><th>Summary</th><th>Employee</th></tr></thead>
+        <tbody id="listBody"><tr><td colspan="9" class="empty">Loading...</td></tr></tbody>
       </table>
     </div>
     <div class="pager">
@@ -279,33 +406,84 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
       <div><h2 id="detailName">Customer</h2><p id="detailIdLine">Customer details</p></div>
       <div class="head-actions">
         <button class="btn-ghost" type="button" onclick="backToList()">Back to list</button>
+        <button class="btn-blue btn-sm" type="button" id="editCustomerBtn" onclick="toggleEditCustomerForm()">Edit Customer</button>
+        <button class="btn-danger btn-sm" type="button" id="deleteCustomerBtn" onclick="deleteCustomerConfirm()">Delete Customer</button>
+        <button class="btn-ghost btn-sm" type="button" id="deleteCustomerCancelBtn" style="display:none" onclick="cancelDeleteCustomer()">Cancel</button>
         <button class="btn-refresh" type="button" onclick="loadDetail(currentCustomerId)">Refresh</button>
       </div>
     </div>
-    <div class="card" style="margin-bottom:16px">
-      <h3>Customer Details</h3>
-      <div class="detail-grid" id="detailGrid"></div>
-      <div class="status-actions" id="statusActions"></div>
-      <div class="followup-picker" id="followUpPicker">
-        <label for="followUpDateInput">Follow-up Date</label>
-        <input type="date" id="followUpDateInput">
-        <button class="btn-primary" type="button" onclick="submitFollowUp()">Submit</button>
-        <button class="btn-ghost" type="button" onclick="hideFollowUpPicker()">Cancel</button>
+    <div class="detail-layout">
+      <div class="detail-left">
+        <div class="card bz-card" id="editCustomerCard" style="display:none">
+          <h3>Edit Customer</h3>
+          <div class="form-grid" style="margin-top:14px">
+            <div><label>Name</label><input id="editName" type="text"></div>
+            <div><label>Phone</label><input id="editPhone" type="text"></div>
+            <div><label>Address</label><input id="editAddress" type="text"></div>
+            <div><label>Email</label><input id="editEmail" type="email"></div>
+            <div><label>Product</label><input id="editProduct" type="text"></div>
+            <div><label>Price</label><input id="editPrice" type="number" min="0" step="any"></div>
+            <div><label>Total Orders</label><input id="editTotalOrders" type="number" min="0" step="1"></div>
+            <div><label>Delivered Orders</label><input id="editDeliveredOrders" type="number" min="0" step="1"></div>
+            <div><label>Courier Success Rate</label><input id="editCourierRate" type="number" min="0" max="100" step="any"></div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+            <button class="btn-blue" type="button" onclick="saveEditCustomer()">Save Changes</button>
+            <button class="btn-ghost" type="button" onclick="hideEditCustomerForm()">Cancel</button>
+          </div>
+        </div>
+        <div class="card bz-card">
+          <h3>Shipping Address</h3>
+          <div class="ship-grid" id="shipGrid"></div>
+          <div class="status-actions" id="statusActions"></div>
+          <div class="followup-picker" id="followUpPicker">
+            <label for="followUpDateInput">Follow-up Date</label>
+            <input type="date" id="followUpDateInput">
+            <button class="btn-primary" type="button" onclick="submitFollowUp()">Submit</button>
+            <button class="btn-ghost" type="button" onclick="hideFollowUpPicker()">Cancel</button>
+          </div>
+        </div>
+        <div class="card bz-card">
+          <h3>Courier Success Rate</h3>
+          <div class="courier-wrap" id="courierBody"></div>
+        </div>
+        <div class="card bz-card">
+          <h3>Ordered Products</h3>
+          <div class="table-wrap bz-inner"><table>
+            <thead><tr><th>NAME</th><th>VARIANT</th><th>UNIT PRICE</th><th>QUANTITY</th><th>DISCOUNT</th><th>SUBTOTAL</th></tr></thead>
+            <tbody id="productsBody"></tbody>
+          </table></div>
+          <div class="products-total" id="productsTotal"></div>
+        </div>
+        <div class="card bz-card" id="notesCard">
+          <div class="card-head-row"><h3>Order Notes</h3><button class="btn-primary btn-sm" type="button" onclick="document.getElementById('noteText').focus()">+ Add Note</button></div>
+          <form class="form-grid" id="formNote" style="margin-top:14px" onsubmit="submitNote(event)">
+            <div><label>Your Name *</label><select id="noteBy" required><option value="">Select your name...</option></select></div>
+            <div><label>Note *</label><textarea id="noteText" rows="3" required placeholder="Write the note here..."></textarea></div>
+            <button class="btn-primary" type="submit">Save Note</button>
+          </form>
+          <div class="table-wrap bz-inner" style="margin-top:14px"><table>
+            <thead><tr><th>SL</th><th>Note</th><th>Added By</th><th>Created At</th><th>Action</th></tr></thead>
+            <tbody id="notesBody"></tbody>
+          </table></div>
+        </div>
+        <div class="card bz-card">
+          <h3>Customer Notes / Feedback Note</h3>
+          <div id="feedbackBox" style="margin-top:10px"><p class="hint">No feedback note yet.</p></div>
+        </div>
+        <div class="card bz-card">
+          <h3>History</h3>
+          <div id="historyBody" style="margin-top:10px"><p class="hint">Loading history...</p></div>
+        </div>
       </div>
-    </div>
-    <div class="card" style="margin-bottom:16px" id="assignCard">
-      <h3>Assigned To</h3>
-      <div id="assignBox" style="margin-top:10px"><p class="hint">Loading...</p></div>
-    </div>
-    <div class="card">
-      <h3>Notes</h3>
-      <p class="hint">Write a note with your name. Everyone who opens this customer later will see all previous notes below.</p>
-      <form class="form-grid" id="formNote" style="margin-top:14px" onsubmit="submitNote(event)">
-        <div><label>Your Name *</label><select id="noteBy" required><option value="">Select your name...</option></select></div>
-        <div><label>Note *</label><textarea id="noteText" rows="3" required placeholder="Write the note here..."></textarea></div>
-        <button class="btn-primary" type="submit">Save Note</button>
-      </form>
-      <div id="notesList" style="margin-top:8px"></div>
+      <aside class="detail-right">
+        <div class="card bz-card summary-card">
+          <div class="card-head-row"><h3>Summary</h3><button class="copy-btn" type="button" onclick="copyInfo()">Copy Info</button></div>
+          <div id="summaryBody" style="margin-top:12px"></div>
+          <div class="assign-in-summary" id="assignBox" style="margin-top:14px"><p class="hint">Loading...</p></div>
+          <button class="btn-blue" type="button" onclick="updateDetail()" style="margin-top:16px;width:100%">Update</button>
+        </div>
+      </aside>
     </div>
   </section>
 
@@ -327,13 +505,13 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
 
   <!-- ===== IMPORT PAGE ===== -->
   <section class="page" id="page-import">
-    <div class="page-head"><div><h2>Data Import</h2><p>Upload a file — it imports automatically into Customers. Paste data is a secondary option below.</p></div></div>
+    <div class="page-head"><div><h2>Data Import</h2><p>Upload a file or paste data below.</p></div></div>
     <div class="card form-card">
-      <h3>Upload File — Automatic Import</h3>
-      <p class="hint">Choose a Dimension file (XLSX or CSV) and press Submit — customers go straight into Customers as Pending, with products, prices, order dates and notes parsed automatically. No separate Run Import step. Columns are matched by header name, so a reordered file still works. Duplicate phone numbers are skipped.</p>
+      <h3>Upload File</h3>
+      <p class="hint">Choose a file (XLSX or CSV).</p>
       <form class="form-grid" style="margin-top:14px">
         <div><label>File (XLSX or CSV) *</label><input type="file" id="autoFile" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div>
-        <button class="btn-green" type="button" onclick="uploadFileAuto()">Submit — Import Automatically</button>
+        <button class="btn-green" type="button" onclick="uploadFileAuto()">Submit</button>
       </form>
       <p class="hint" id="uploadProgress" style="margin-top:12px"></p>
     </div>
@@ -347,7 +525,7 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
     </div>
     <div class="card form-card" style="margin-top:16px">
       <h3>Upload CSV File (secondary option)</h3>
-      <p class="hint">CSV with the same columns: ID, Phone, Name, Address, Product, Price, Status. First row can be a header — it is skipped automatically. This only loads the rows into the Paste box above — press "Save to Data Tab", then Run Import.</p>
+      <p class="hint">CSV with the same columns: ID, Phone, Name, Address, Product, Price, Status. First row can be a header.</p>
       <form class="form-grid" style="margin-top:14px">
         <div><label>CSV File</label><input type="file" id="csvFile" accept=".csv,text/csv"></div>
         <button class="btn-primary" type="button" onclick="uploadCsv()">Upload to Data Tab</button>
@@ -355,9 +533,43 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
     </div>
     <div class="card form-card" style="margin-top:16px">
       <h3>Run Import (secondary option)</h3>
-      <p class="hint">Moves every row from the Data tab into Customers, skips duplicate phone numbers, then clears the Data tab so the same data is never imported twice. You can also run it from the Sheet menu: BluCare &gt; Run Import. For file uploads, use the automatic upload above instead — it needs no Run Import step.</p>
+      <p class="hint">Moves every row from the Data tab into Customers. You can also run it from the Sheet menu: BluCare &gt; Run Import.</p>
       <button class="btn-green" type="button" onclick="runImport()" style="margin-top:14px">Run Import Now</button>
       <p class="hint" id="importResult" style="margin-top:12px"></p>
+    </div>
+  </section>
+  <!-- ===== REPORTS PAGE ===== -->
+  <section class="page" id="page-reports">
+    <div class="page-head">
+      <div><h2>Reports</h2><p>Daily and monthly summary, per-employee work and follow-ups due.</p></div>
+      <div class="head-actions"><button class="btn-refresh" type="button" onclick="loadReports()">Refresh</button></div>
+    </div>
+    <div class="filter-row">
+      <label for="reportDate">Date</label>
+      <input type="date" id="reportDate">
+      <label for="reportMonth">Month</label>
+      <input type="month" id="reportMonth">
+      <button class="btn-blue" type="button" onclick="loadReports()">Load Reports</button>
+    </div>
+    <div id="reportsBody"><p class="hint">Loading reports...</p></div>
+  </section>
+
+  <!-- ===== ACTIVITY LOG PAGE ===== -->
+  <section class="page" id="page-activity">
+    <div class="page-head">
+      <div><h2>Activity Log</h2><p>Every change made in the CRM, newest first.</p></div>
+      <div class="head-actions"><button class="btn-refresh" type="button" onclick="loadActivity()">Refresh</button></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>At</th><th>By</th><th>Action</th><th>Customer</th><th>Details</th></tr></thead>
+        <tbody id="activityBody"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <button type="button" id="activityPrevBtn" onclick="changeActivityPage(-1)">Previous</button>
+      <span id="activityPageInfo">Page 1 of 1</span>
+      <button type="button" id="activityNextBtn" onclick="changeActivityPage(1)">Next</button>
     </div>
   </section>
 </main>
@@ -369,7 +581,7 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
 // PASTE YOUR DEPLOYED APPS SCRIPT WEB APP URL HERE
 // (Deploy > New deployment in Apps Script, then copy the /exec URL)
 // ============================================================
-const API_URL = 'https://script.google.com/macros/s/AKfycby7MsxMlux2hzyeqy0yqNZQIc_hmk_iOQfUmjr_J_djZ35OU4zLUawrgeGeUb4jQXHx/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbycBZwcyStyspL9UZ5-mzyLoHBxEDEVvqFWShXqCcO3CmRguqZ_0CvjGpnYGuD3B4gr/exec';
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1zAEAhSnoo7Fj3eDt-DwA9EgngGuUVtB-T5H_5mSlSYk/edit';
 // Sheet columns (Customers tab): FollowUpDate = col 13, AssignedTo = col 14,
 // TotalOrders = col 15, DeliveredOrders = col 16, CourierRate = col 17,
@@ -384,21 +596,31 @@ let searchTimer = null;
 let currentCustomerId = null;
 let employees = [];
 
-const STATUS_LIST = ['Pending', 'Call Not Received', 'Processing', 'Inquirer', 'Confirm', 'Delivered', 'Follow Up', 'Others'];
-const STATUS_PAGES = { Pending: 'pending', 'Call Not Received': 'call-not-received', Processing: 'processing', Inquirer: 'inquirer', Confirm: 'confirm', Delivered: 'delivered', 'Follow Up': 'follow-up', Others: 'others' };
+const STATUS_LIST = ['Pending', 'Call Not Received', 'Processing', 'Inquirer', 'Confirm', 'Delivered', 'Follow Up', 'Others', 'Cancel'];
+const STATUS_PAGES = { Pending: 'pending', 'Call Not Received': 'call-not-received', Processing: 'processing', Inquirer: 'inquirer', Confirm: 'confirm', Delivered: 'delivered', 'Follow Up': 'follow-up', Others: 'others', Cancel: 'cancel' };
 const STATUS_META = {
   Pending: { title: 'Pending', sub: 'Customers to call today — called and not yet confirmed.', badge: 'amber' },
   'Call Not Received': { title: 'Call Not Received', sub: 'Customers who did not receive the call (CNR).', badge: 'grey' },
   Processing: { title: 'Processing', sub: 'Orders being processed right now.', badge: 'blue' },
-  Inquirer: { title: 'Inquirer', sub: 'Customers who asked something — waiting for a reply.', badge: 'purple' },
+  Inquirer: { title: 'Inquirer', sub: 'Customers who asked something — waiting for a reply.', badge: 'blue' },
   Confirm: { title: 'Confirm', sub: 'Newly confirmed orders — moved out of Pending.', badge: 'green' },
   Delivered: { title: 'Delivered', sub: 'Orders that have been delivered.', badge: 'green' },
   'Follow Up': { title: 'Follow Up', sub: 'Customers to follow up on a chosen date.', badge: 'amber' },
-  Others: { title: 'Others', sub: 'Old confirmed / completed orders.', badge: 'grey' }
+  Others: { title: 'Others', sub: 'Old confirmed / completed orders.', badge: 'grey' },
+  Cancel: { title: 'Cancel', sub: 'Cancelled orders.', badge: 'red' }
 };
-let statusChartObj = null;
-let followUpChartObj = null;
+let salesChartObj = null;
 let currentCustomer = null;
+let selectedIds = new Set();
+let activityPage = 1;
+let activityTotalPages = 1;
+let globalSearchTimer = null;
+let deleteCustomerArmed = false;
+let editingNoteId = null;
+let editingNoteIndex = -1;
+let deletingNoteId = null;
+let deletingNoteIndex = -1;
+let deletingEmployeeName = null;
 
 function dhakaDateStr(offsetDays) {
   const d = new Date(Date.now() + (offsetDays || 0) * 86400000);
@@ -416,6 +638,25 @@ function esc(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 function fmtPrice(n) { return '৳' + (Number(n) || 0).toLocaleString('en-US'); }
+function fmtTk(n) { return (Number(n) || 0).toLocaleString('en-US') + 'Tk'; }
+function fmtNum2(n) { return (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+/* Bangladeshi mobile normalizer — same rules as Code.gs normalizePhoneBD:
+   XLSX/CSV stores mobiles as numbers, so the leading 0 is lost (1761803040).
+   Always returns 11-digit 01XXXXXXXXX. */
+function normalizePhone(v) {
+  var s = String(v == null ? '' : v).trim();
+  var d = s.replace(/[^0-9]/g, '');
+  if (d.length === 13 && d.indexOf('880') === 0) return '0' + d.slice(3);
+  if (d.length === 10 && d.charAt(0) === '1') return '0' + d;
+  return d;
+}
+function displayPhone(v) { return normalizePhone(v); }
+function waDigits(phone) {
+  var d = String(phone || '').replace(/[^0-9]/g, '');
+  if (d.charAt(0) === '0') return '880' + d.slice(1);
+  if (d.indexOf('880') === 0) return d;
+  return '880' + d;
+}
 
 async function api(action, payload) {
   if (!API_URL) throw new Error('API_URL is not set yet — paste the deployed Apps Script URL in index.html');
@@ -471,6 +712,16 @@ function showPage(page, btn) {
     loadList();
   } else if (page === 'detail') {
     document.getElementById('page-detail').classList.add('active');
+  } else if (page === 'reports') {
+    document.getElementById('page-reports').classList.add('active');
+    const rd = document.getElementById('reportDate');
+    if (rd && !rd.value) rd.value = dhakaDateStr(0);
+    const rm = document.getElementById('reportMonth');
+    if (rm && !rm.value) rm.value = dhakaDateStr(0).slice(0, 7);
+    loadReports();
+  } else if (page === 'activity') {
+    document.getElementById('page-activity').classList.add('active');
+    loadActivity();
   } else if (page === 'employees') {
     document.getElementById('page-employees').classList.add('active');
     loadEmployees();
@@ -489,6 +740,7 @@ function updateCounts(c) {
   document.getElementById('countDelivered').textContent = c.Delivered || 0;
   document.getElementById('countFollowUp').textContent = c['Follow Up'] || 0;
   document.getElementById('countOthers').textContent = c.Others || 0;
+  document.getElementById('countCancel').textContent = c.Cancel || 0;
   document.getElementById('kpiPending').textContent = c.Pending || 0;
   document.getElementById('kpiCallNotReceived').textContent = c['Call Not Received'] || 0;
   document.getElementById('kpiProcessing').textContent = c.Processing || 0;
@@ -497,11 +749,16 @@ function updateCounts(c) {
   document.getElementById('kpiDelivered').textContent = c.Delivered || 0;
   document.getElementById('kpiFollowUp').textContent = c['Follow Up'] || 0;
   document.getElementById('kpiOthers').textContent = c.Others || 0;
+  document.getElementById('kpiCancel').textContent = c.Cancel || 0;
   document.getElementById('kpiTotal').textContent = c.Total || 0;
 }
 
 async function loadList() {
   const body = document.getElementById('listBody');
+  selectedIds.clear();
+  updateBulkBar();
+  const sa = document.getElementById('selectAll');
+  if (sa) sa.checked = false;
   try {
     const payload = { status: currentStatus, search: document.getElementById('searchBox').value.trim(), page: currentPage };
     const cd = document.getElementById('createdDateFilter').value;
@@ -527,22 +784,46 @@ async function loadList() {
       document.getElementById('followUpAssignLine').textContent = parts.length ? ('Assigned: ' + parts.join(', ')) : '';
     }
     if (!data.customers.length) {
-      body.innerHTML = '<tr><td colspan="7" class="empty">No customers in ' + esc(currentStatus) + ' yet.</td></tr>';
+      body.innerHTML = '<tr><td colspan="9" class="empty">No customers in ' + esc(currentStatus) + ' yet.</td></tr>';
       return;
     }
-    body.innerHTML = data.customers.map(function (c) {
+    body.innerHTML = data.customers.map(function (c, idx) {
+      const sl = (currentPage - 1) * 10 + idx + 1;
+      const phone = displayPhone(c.phone);
+      const tel = 'tel:' + String(phone).replace(/[^0-9+]/g, '');
+      const items = parseOrderedProductItems(c.orderedProductsRaw || '');
+      let prodHtml = '';
+      if (items.length) {
+        prodHtml = items.slice(0, 2).map(function (it) {
+          return '<div class="prod-line"><b>' + it.qty + ' x ' + esc(it.name) + '</b>' + (it.code ? ' <span class="small-grey">[' + esc(it.code) + ']</span>' : '') + '<br><b>' + fmtTk(it.price * it.qty) + '</b></div>';
+        }).join('');
+        if (items.length > 2) prodHtml += '<div class="small-grey">+' + (items.length - 2) + ' more</div>';
+      } else if (c.product) {
+        prodHtml = '<div class="prod-line"><b>1 x ' + esc(c.product) + '</b><br><b>' + fmtTk(c.price) + '</b></div>';
+      } else {
+        prodHtml = '<span class="small-grey">—</span>';
+      }
+      const total = Number(c.price) || 0;
+      const notesCount = Number(c.notesCount) || 0;
+      const noteSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/></svg>';
+      const calSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>';
       return '<tr onclick="openDetail(\'' + esc(c.id) + '\')">' +
-        '<td><b>' + esc(c.id) + '</b></td>' +
-        '<td>' + esc(c.phone) + '</td>' +
-        '<td>' + esc(c.name) + '</td>' +
-        '<td>' + esc(c.address) + '</td>' +
-        '<td>' + esc(c.product) + '</td>' +
-        '<td>' + fmtPrice(c.price) + '</td>' +
-        '<td><span class="badge ' + STATUS_META[c.status].badge + '">' + esc(c.status) + '</span></td></tr>';
+        '<td><span class="badge ' + STATUS_META[c.status].badge + '">' + esc(c.status) + '</span><div class="sl">sl: ' + sl + '</div></td>' +
+        '<td><input type="checkbox" class="row-check" data-id="' + esc(c.id) + '" onchange="onRowCheckboxChange(this)" onclick="event.stopPropagation()"></td>' +
+        '<td>' + (notesCount > 0
+          ? '<button class="note-count-btn" type="button" onclick="event.stopPropagation();openDetailNotes(\'' + esc(c.id) + '\')" title="View notes">' + noteSvg + ' ' + notesCount + '</button>'
+          : '<button class="note-add-btn" type="button" onclick="event.stopPropagation();openDetailNotes(\'' + esc(c.id) + '\')" title="Add note">+</button>') + '</td>' +
+        '<td><b>#' + esc(c.id) + '</b>' + prodHtml + '</td>' +
+        '<td><a class="cust-name" href="javascript:void(0)" onclick="event.stopPropagation();openDetail(\'' + esc(c.id) + '\')">' + esc(c.name) + '</a><div class="phone-box">' + esc(phone) + ' <a class="mini-ic wa" href="https://wa.me/' + waDigits(phone) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="WhatsApp">WA</a> <a class="mini-ic call" href="' + tel + '" onclick="event.stopPropagation()" title="Call">Call</a> <button class="mini-ic copy" type="button" onclick="event.stopPropagation();copyNumber(\'' + esc(phone) + '\')" title="Copy">Copy</button></div></td>' +
+        '<td><span class="date-cell">' + calSvg + ' ' + esc(c.createdAt || '—') + '</span></td>' +
+        '<td><div class="addr-clamp">' + esc(c.address || '—') + '</div></td>' +
+        '<td><div class="sum-cell"><div>Total: <b class="blue">' + fmtNum2(total) + '</b></div><div>Less: <b class="red">0.00</b></div><div>Paid: 0.00</div><div>Due: <b class="red">' + fmtNum2(total) + '</b></div></div></td>' +
+        '<td><div>' + esc(c.assignedTo || 'All') + '</div><div class="small-grey">D. Emp: ' + esc(c.assignedTo || 'Not Assigned') + '</div></td>' +
+        '</tr>';
     }).join('');
   } catch (err) {
     setConnected(false, 'Not Connected');
-    body.innerHTML = '<tr><td colspan="7" class="empty">' + esc(err.message) + '</td></tr>';
+    body.innerHTML = '<tr><td colspan="9" class="empty">' + esc(err.message) + '</td></tr>';
   }
 }
 async function loadDashboard() {
@@ -550,41 +831,60 @@ async function loadDashboard() {
     const data = await api('getDashboard', {});
     setConnected(true, 'Google Sheets Connected');
     updateCounts(data.counts);
-    renderCharts(data.counts || {}, data.followUpsByDate || {});
+    renderDashboard(data);
   } catch (err) {
     setConnected(false, 'Not Connected');
   }
 }
-function renderCharts(counts, followUps) {
-  const emptyStatus = document.getElementById('statusChartEmpty');
-  const emptyFu = document.getElementById('followUpChartEmpty');
+function renderDashboard(data) {
+  renderDailySales(data.dailySales || []);
+  renderTopEmployees(data.topEmployeesToday || []);
+}
+function renderDailySales(daily) {
+  const emptyEl = document.getElementById('dailySalesEmpty');
+  const canvas = document.getElementById('dailySalesChart');
+  const hasAny = daily.some(function (d) { return (d.confirms || 0) > 0; });
+  if (emptyEl) emptyEl.style.display = hasAny ? 'none' : 'block';
   if (typeof Chart === 'undefined') {
-    emptyStatus.style.display = 'block'; emptyStatus.textContent = 'Charts need an internet connection (Chart.js).';
-    emptyFu.style.display = 'block'; emptyFu.textContent = 'Charts need an internet connection (Chart.js).';
+    if (emptyEl) { emptyEl.style.display = 'block'; emptyEl.textContent = 'Charts need an internet connection (Chart.js).'; }
     return;
   }
-  const statusValues = STATUS_LIST.map(function (st) { return counts[st] || 0; });
-  const hasStatus = statusValues.some(function (v) { return v > 0; });
-  emptyStatus.style.display = hasStatus ? 'none' : 'block';
-  if (statusChartObj) statusChartObj.destroy();
-  statusChartObj = new Chart(document.getElementById('statusChart'), {
-    type: 'doughnut',
-    data: { labels: STATUS_LIST, datasets: [{ data: statusValues, backgroundColor: ['#b45309', '#94a3b8', '#2563eb', '#7c3aed', '#16a34a', '#059669', '#d97706', '#64748b'] }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } },
-      onClick: function (evt, els) { if (els.length) showPage(STATUS_PAGES[STATUS_LIST[els[0].index]], document.querySelector('.side-nav button[data-page="' + STATUS_PAGES[STATUS_LIST[els[0].index]] + '"]')); } }
+  if (salesChartObj) salesChartObj.destroy();
+  salesChartObj = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels: daily.map(function (d) { return d.label; }),
+      datasets: [{ label: 'Confirmed amount', data: daily.map(function (d) { return d.amount || 0; }), borderColor: '#2563eb', backgroundColor: 'rgba(37, 99, 235, 0.15)', fill: true, tension: 0.35, pointBackgroundColor: '#1d4ed8' }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true, ticks: { callback: function (v) { return '\u09f3' + Number(v).toLocaleString('en-US'); } } },
+        x: { title: { display: true, text: 'Day' } }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: {
+          title: function (items) { const d = daily[items[0].dataIndex]; return d ? d.date : ''; },
+          label: function (item) { const d = daily[item.dataIndex]; return d ? (d.confirms + ' order(s) confirmed — ' + fmtPrice(d.amount)) : ''; }
+        } }
+      }
+    }
   });
-  const labels = [];
-  const values = [];
-  for (let i = 0; i < 7; i++) { const d = dhakaDateStr(i); labels.push(d); values.push(followUps[d] || 0); }
-  const hasFu = values.some(function (v) { return v > 0; });
-  emptyFu.style.display = hasFu ? 'none' : 'block';
-  if (followUpChartObj) followUpChartObj.destroy();
-  followUpChartObj = new Chart(document.getElementById('followUpChart'), {
-    type: 'bar',
-    data: { labels: labels, datasets: [{ label: 'Follow-ups', data: values, backgroundColor: '#2563eb' }] },
-    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
-      onClick: function () { showPage('follow-up', document.querySelector('.side-nav button[data-page="follow-up"]')); } }
-  });
+}
+function renderTopEmployees(list) {
+  const box = document.getElementById('topEmployeesList');
+  if (!box) return;
+  if (!list.length) { box.innerHTML = '<p class="hint">No confirms yet today.</p>'; return; }
+  box.innerHTML = list.map(function (e, i) {
+    const rank = i + 1;
+    const cls = rank <= 3 ? ' rank-' + rank : '';
+    return '<div class="top-emp-row' + cls + '">' +
+      '<div class="rank">' + rank + '</div>' +
+      '<div><div class="emp-name">' + esc(e.name) + '</div></div>' +
+      '<div class="emp-amount">' + fmtPrice(e.amount) + '<span>' + e.confirms + ' order(s) confirmed</span></div>' +
+      '</div>';
+  }).join('');
 }
 function onCreatedDateChange() { currentPage = 1; loadList(); }
 function onFollowUpDateChange() { currentPage = 1; loadList(); }
@@ -604,6 +904,92 @@ function changePage(d) {
   currentPage = next;
   loadList();
 }
+function toggleSelectAll(box) {
+  document.querySelectorAll('.row-check').forEach(function (cb) {
+    cb.checked = box.checked;
+    const id = cb.getAttribute('data-id');
+    if (!id) return;
+    if (box.checked) selectedIds.add(id); else selectedIds.delete(id);
+  });
+  updateBulkBar();
+}
+function onRowCheckboxChange(cb) {
+  const id = cb.getAttribute('data-id');
+  if (!id) return;
+  if (cb.checked) selectedIds.add(id); else selectedIds.delete(id);
+  const all = document.querySelectorAll('.row-check');
+  const sa = document.getElementById('selectAll');
+  if (sa && all.length) sa.checked = Array.prototype.every.call(all, function (x) { return x.checked; });
+  updateBulkBar();
+}
+function updateBulkBar() {
+  const bar = document.getElementById('bulkBar');
+  if (!bar) return;
+  const n = selectedIds.size;
+  if (n > 0) bar.classList.add('show'); else bar.classList.remove('show');
+  const lbl = document.getElementById('bulkCountLabel');
+  if (lbl) lbl.textContent = n + ' selected';
+  const btn = document.getElementById('bulkApplyBtn');
+  if (btn) btn.textContent = 'Apply to ' + n + ' selected';
+}
+function onBulkStatusChange() {
+  const st = document.getElementById('bulkStatus').value;
+  const d = document.getElementById('bulkFollowUpDate');
+  if (d) d.style.display = (st === 'Follow Up') ? '' : 'none';
+}
+function clearBulkSelection() {
+  selectedIds.clear();
+  document.querySelectorAll('.row-check').forEach(function (cb) { cb.checked = false; });
+  const sa = document.getElementById('selectAll');
+  if (sa) sa.checked = false;
+  updateBulkBar();
+}
+async function applyBulkStatus() {
+  const status = document.getElementById('bulkStatus').value;
+  if (!status) { toast('Please choose a status first', true); return; }
+  if (!selectedIds.size) { toast('No customers selected', true); return; }
+  let followUpDate = '';
+  if (status === 'Follow Up') {
+    followUpDate = document.getElementById('bulkFollowUpDate').value;
+    if (!followUpDate) { toast('Please pick a follow-up date first', true); return; }
+  }
+  try {
+    await api('bulkSetStatus', { customerIds: Array.from(selectedIds), status: status, followUpDate: followUpDate });
+    toast('Updated ' + selectedIds.size + ' customer(s) to ' + status);
+    clearBulkSelection();
+    loadList();
+  } catch (err) { toast(err.message, true); }
+}
+async function exportCustomersCsv() {
+  try {
+    const payload = { status: currentStatus, search: document.getElementById('searchBox').value.trim() };
+    const cd = document.getElementById('createdDateFilter').value;
+    if (cd) payload.createdDate = cd;
+    if (currentStatus === 'Follow Up') {
+      const fu = document.getElementById('followUpDateFilter').value;
+      if (fu) payload.followUpDate = fu;
+    }
+    const data = await api('exportCustomers', payload);
+    const csv = data.csv || data.content || data.text || '';
+    if (!csv) throw new Error('No CSV data returned');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'blucare-' + currentStatus.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + dhakaDateStr(0) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast('CSV exported');
+  } catch (err) { toast(err.message, true); }
+}
+function openDetailNotes(id) {
+  openDetail(id).then(function () {
+    const el = document.getElementById('notesCard');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
 
 async function loadEmployees() {
   try {
@@ -619,7 +1005,12 @@ async function loadEmployees() {
   if (assignSel) assignSel.innerHTML = '<option value="">Select a member...</option>' + employees.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
   const list = document.getElementById('empList');
   list.innerHTML = employees.length
-    ? employees.map(function (n) { return '<div class="note-item"><b>' + esc(n) + '</b></div>'; }).join('')
+    ? employees.map(function (n) {
+        if (deletingEmployeeName !== null && deletingEmployeeName === n) {
+          return '<div class="note-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>' + esc(n) + '</b><span style="display:flex;gap:8px"><button class="btn-danger btn-sm" type="button" data-name="' + esc(n) + '" onclick="confirmDeleteEmployee(this.getAttribute(\'data-name\'))">Yes, Delete</button><button class="btn-ghost btn-sm" type="button" onclick="cancelDeleteEmployee()">Cancel</button></span></div>';
+        }
+        return '<div class="note-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>' + esc(n) + '</b><button class="btn-ghost btn-sm" type="button" data-name="' + esc(n) + '" onclick="requestDeleteEmployee(this.getAttribute(\'data-name\'))">Delete</button></div>';
+      }).join('')
     : '<p class="hint">No employees added yet.</p>';
 }
 async function submitEmployee(e) {
@@ -630,6 +1021,24 @@ async function submitEmployee(e) {
     await api('addEmployee', { name: name });
     document.getElementById('empName').value = '';
     toast('Employee added: ' + name);
+    loadEmployees();
+  } catch (err) { toast(err.message, true); }
+}
+function requestDeleteEmployee(name) {
+  if (!name) return;
+  deletingEmployeeName = name;
+  loadEmployees();
+}
+function cancelDeleteEmployee() {
+  deletingEmployeeName = null;
+  loadEmployees();
+}
+async function confirmDeleteEmployee(name) {
+  if (!name) return;
+  try {
+    await api('deleteEmployee', { name: name });
+    deletingEmployeeName = null;
+    toast('Employee deleted: ' + name);
     loadEmployees();
   } catch (err) { toast(err.message, true); }
 }
@@ -647,27 +1056,11 @@ async function loadDetail(id) {
     setConnected(true, 'Google Sheets Connected');
     document.getElementById('detailName').textContent = c.name || c.id;
     document.getElementById('detailIdLine').textContent = c.id + ' · ' + c.status + ' · Added ' + (c.createdAt || '—');
-    const tel = 'tel:' + String(c.phone).replace(/[^0-9+]/g, '');
-    document.getElementById('detailGrid').innerHTML =
-      row('Customer ID', '<b>' + esc(c.id) + '</b>') +
-      row('Phone', '<span class="phone-line"><b>' + esc(c.phone) + '</b>' +
-        '<a class="call-btn" href="' + tel + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.34 1.79.66 2.65a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.43-1.23a2 2 0 0 1 2.11-.45c.86.32 1.75.54 2.65.66A2 2 0 0 1 22 16.92z"/></svg>Call</a>' +
-        '<button class="copy-btn" type="button" onclick="copyNumber(\'' + esc(c.phone) + '\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button></span>') +
-      row('Name', '<b>' + esc(c.name) + '</b>') +
-      row('Address', esc(c.address)) +
-      row('Product', esc(c.product)) +
-      row('Price', '<b>' + fmtPrice(c.price) + '</b>') +
-      row('Order Date', esc(c.createdAt || '—')) +
-      (c.totalOrders ? row('Total Orders', '<b>' + esc(c.totalOrders) + '</b>') : '') +
-      (c.deliveredOrders || c.deliveredOrders === 0 ? row('Delivered Orders', '<b>' + esc(c.deliveredOrders) + '</b>') : '') +
-      (c.courierRate ? row('Courier Success Rate', '<b>' + esc(c.courierRate) + '</b>') : '') +
-      (c.email ? row('Email', esc(c.email)) : '') +
-      (c.orderedProductsRaw ? row('Ordered Products', '<span style="text-align:right">' + esc(c.orderedProductsRaw) + '</span>') : '') +
-      row('Status', '<span class="badge ' + STATUS_META[c.status].badge + '">' + esc(c.status) + '</span>') +
-      (c.followUpDate ? row('Follow-up Date', '<b>' + esc(c.followUpDate) + '</b>') : '') +
-      (c.assignedTo ? row('Assigned To', '<b>' + esc(c.assignedTo) + '</b>') : '') +
-      row('Source', esc(c.source)) +
-      row('Last Note', esc(c.lastNote || '—') + (c.lastNoteBy ? ' <span style="color:#64748b">(' + esc(c.lastNoteBy) + (c.lastNoteAt ? ' · ' + esc(c.lastNoteAt) : '') + ')</span>' : ''));
+    renderShipGrid(c);
+    renderCourier(c);
+    renderProducts(c);
+    renderSummary(c);
+    renderFeedback(c);
     const other = STATUS_LIST.filter(function (s) { return s !== c.status; });
     document.getElementById('statusActions').innerHTML =
       '<span style="font-size:13px;color:#64748b;align-self:center">Move to:</span>' +
@@ -676,13 +1069,116 @@ async function loadDetail(id) {
         return '<button class="btn-primary" type="button" onclick="changeStatus(\'' + s + '\')">Mark as ' + s + '</button>';
       }).join('');
     document.getElementById('followUpPicker').classList.remove('show');
+    deleteCustomerArmed = false;
+    const delBtn = document.getElementById('deleteCustomerBtn');
+    if (delBtn) delBtn.textContent = 'Delete Customer';
+    const delCancelBtn = document.getElementById('deleteCustomerCancelBtn');
+    if (delCancelBtn) delCancelBtn.style.display = 'none';
+    hideEditCustomerForm();
+    editingNoteId = null;
+    editingNoteIndex = -1;
+    deletingNoteId = null;
+    deletingNoteIndex = -1;
     await loadEmployees();
     renderAssign(c);
     renderNotes(c.notes || []);
+    await loadCustomerHistory(id);
   } catch (err) {
     toast(err.message, true);
   }
 }
+function shipField(label, inner, wide) {
+  return '<div class="ship-field' + (wide ? ' wide' : '') + '"><label>' + label + '</label><div class="ship-val">' + inner + '</div></div>';
+}
+function renderShipGrid(c) {
+  const phone = displayPhone(c.phone);
+  const tel = 'tel:' + String(phone).replace(/[^0-9+]/g, '');
+  const total = Number(c.totalOrders) || 0;
+  const delivered = Number(c.deliveredOrders) || 0;
+  document.getElementById('shipGrid').innerHTML =
+    shipField('Mobile Number', '<b>' + esc(phone) + '</b> <a class="mini-btn wa" href="https://wa.me/' + waDigits(phone) + '" target="_blank" rel="noopener">WhatsApp</a> <a class="call-btn" href="' + tel + '">Call</a> <button class="copy-btn" type="button" onclick="copyNumber(\'' + esc(phone) + '\')">Copy</button>') +
+    shipField('Alternative Number', '—') +
+    shipField('Full Name', '<b>' + esc(c.name) + '</b>') +
+    shipField('Email', esc(c.email || '—')) +
+    shipField('Address', esc(c.address || '—'), true) +
+    shipField('District', '—') +
+    shipField('Total Orders', '<b>' + total + '</b>') +
+    shipField('Completed/Delivered', '<b>' + delivered + '</b>') +
+    shipField('Order Source', esc(c.source || '—')) +
+    shipField('Customer Tag', '<span class="badge ' + STATUS_META[c.status].badge + '">' + esc(c.status) + '</span>') +
+    shipField('Customer Status', '<span class="badge ' + STATUS_META[c.status].badge + '">' + esc(c.status) + '</span>');
+}
+function ringGauge(pct, label, total, success, failed) {
+  const r = 45, circ = (2 * Math.PI * r).toFixed(1);
+  const off = (circ * (1 - pct / 100)).toFixed(1);
+  return '<div class="ring"><svg width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="' + r + '" fill="none" stroke="#e2e8f0" stroke-width="8"/><circle cx="55" cy="55" r="' + r + '" fill="none" stroke="#16a34a" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + circ + '" stroke-dashoffset="' + off + '" transform="rotate(-90 55 55)"/><text x="55" y="60" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">' + pct + '%</text></svg>' +
+    '<div class="ring-label"><b>' + label + '</b><span>Total: ' + total + '</span><span>Success: ' + success + '</span><span>Failed: ' + failed + '</span></div></div>';
+}
+function renderCourier(c) {
+  const total = Number(c.totalOrders) || 0;
+  const success = Number(c.deliveredOrders) || 0;
+  const failed = Math.max(0, total - success);
+  const pct = total > 0 ? Math.round(success / total * 100) : 0;
+  const bar = '<div class="score-bar"><div style="width:' + pct + '%"></div></div><div class="score-line">To: ' + total + ' &nbsp; <span class="su">Su: ' + success + '</span> &nbsp; <span class="fa">Fa: ' + failed + '</span></div>';
+  document.getElementById('courierBody').innerHTML =
+    '<div class="courier-flex"><table class="courier-table"><thead><tr><th>Courier</th><th>Score</th></tr></thead><tbody>' +
+    '<tr><td>BizMation</td><td>' + bar + '</td></tr>' +
+    '<tr><td>All</td><td>' + bar + '</td></tr>' +
+    '</tbody></table><div class="rings">' + ringGauge(pct, 'BizMation', total, success, failed) + ringGauge(pct, 'All', total, success, failed) + '</div></div>' +
+    '<p class="hint" style="margin:10px 0 0">Courier success is calculated from this customer\'s orders (delivered / total).</p>';
+}
+function renderProducts(c) {
+  const items = parseOrderedProductItems(c.orderedProductsRaw || '');
+  const body = document.getElementById('productsBody');
+  const total = Number(c.price) || 0;
+  if (!items.length) {
+    body.innerHTML = '<tr><td>' + esc(c.product || c.orderedProductsRaw || '—') + '</td><td>—</td><td>' + fmtPrice(total) + '</td><td>1</td><td>0.00</td><td><b>' + fmtPrice(total) + '</b></td></tr>';
+  } else {
+    body.innerHTML = items.map(function (it) {
+      return '<tr><td><b>' + esc(it.name) + '</b><div class="small-grey">' + it.qty + ' Pcs/Unit</div></td><td>' + esc(it.code || '—') + '</td><td>' + fmtPrice(it.price) + '</td><td>' + it.qty + '</td><td>0.00</td><td><b>' + fmtPrice(it.price * it.qty) + '</b></td></tr>';
+    }).join('');
+  }
+  document.getElementById('productsTotal').innerHTML = '<span>Grand Total</span><b>' + fmtPrice(total) + '</b>';
+}
+function sumRow(label, value, bold) {
+  const st = bold ? ' style="font-weight:700"' : '';
+  return '<tr><td' + st + '>' + label + '</td><td style="text-align:right' + (bold ? ';font-weight:700' : '') + '">' + value + '</td></tr>';
+}
+function renderSummary(c) {
+  const total = Number(c.price) || 0;
+  document.getElementById('summaryBody').innerHTML =
+    '<div class="sum-id">Customer ID: <b>#' + esc(c.id) + '</b></div>' +
+    '<div class="sum-line">Created Date: <b>' + esc(c.createdAt || '—') + '</b></div>' +
+    '<div class="sum-line">Last Update: <b>' + esc(c.lastNoteAt || c.createdAt || '—') + '</b>' + (c.lastNoteBy ? ' &nbsp;By: ' + esc(c.lastNoteBy) : '') + '</div>' +
+    '<div class="sum-line">Assigned To: <b>' + esc(c.assignedTo || 'All Employees') + '</b></div>' +
+    '<div class="sum-line">Follow-ups: <b>' + esc(c.followUpDate || '—') + '</b></div>' +
+    '<div class="sum-line">Follow-up Date: <b>' + esc(c.followUpDate || '—') + '</b></div>' +
+    '<table class="sum-table"><tbody>' +
+    sumRow('Subtotal:', fmtPrice(total)) +
+    sumRow('Discount:', '0') +
+    sumRow('Shipping Charge:', '0') +
+    sumRow('Grand Total:', fmtPrice(total), true) +
+    sumRow('Paid Amount:', '0') +
+    sumRow('Due:', fmtPrice(total), true) +
+    '</tbody></table>';
+}
+function renderFeedback(c) {
+  const box = document.getElementById('feedbackBox');
+  if (c.lastNote) {
+    box.innerHTML = '<p style="font-size:14px;line-height:1.6">' + esc(c.lastNote) + '</p><p class="hint" style="margin-top:8px">By ' + esc(c.lastNoteBy || '—') + (c.lastNoteAt ? ' · ' + esc(c.lastNoteAt) : '') + '</p>';
+  } else {
+    box.innerHTML = '<p class="hint">No feedback note yet.</p>';
+  }
+}
+function copyInfo() {
+  if (!currentCustomer) return;
+  const c = currentCustomer;
+  const text = c.name + '\n' + displayPhone(c.phone) + '\n' + (c.address || '');
+  const done = function () { toast('Info copied'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+  else { fallbackCopy(text); done(); }
+}
+function updateDetail() { if (currentCustomerId) { loadDetail(currentCustomerId); toast('Details updated'); } }
 function row(label, value) {
   return '<div class="row"><span>' + label + '</span><div>' + value + '</div></div>';
 }
@@ -758,12 +1254,74 @@ async function assignCustomer() {
     await loadDetail(currentCustomerId);
   } catch (err) { toast(err.message, true); }
 }
+function noteIdOf(n, i) {
+  if (n.id != null && n.id !== '') return n.id;
+  if (n.noteId != null && n.noteId !== '') return n.noteId;
+  return i;
+}
 function renderNotes(notes) {
-  const box = document.getElementById('notesList');
-  if (!notes.length) { box.innerHTML = '<p class="hint" style="margin-top:12px">No notes yet for this customer.</p>'; return; }
-  box.innerHTML = notes.map(function (n) {
-    return '<div class="note-item"><div class="note-head"><b>' + esc(n.by) + '</b><span>' + esc(n.at) + '</span></div><p>' + esc(n.note) + '</p></div>';
+  const box = document.getElementById('notesBody');
+  if (!box) return;
+  if (!notes.length) { box.innerHTML = '<tr><td colspan="5" class="empty">No notes yet for this customer.</td></tr>'; return; }
+  box.innerHTML = notes.map(function (n, i) {
+    const nid = noteIdOf(n, i);
+    const edited = n.editedAt ? ' <span class="edited-tag">(Edited ' + esc(n.editedAt) + ')</span>' : '';
+    const noteCell = (editingNoteId !== null && String(editingNoteId) === String(nid) && editingNoteIndex === i)
+      ? '<textarea class="note-edit-textarea" id="noteEditText">' + esc(n.note) + '</textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn-blue btn-sm" type="button" onclick="saveEditedNote(\'' + esc(String(nid)) + '\')">Save</button><button class="btn-ghost btn-sm" type="button" onclick="cancelEditNote()">Cancel</button></div>'
+      : esc(n.note);
+    const actionCell = (deletingNoteId !== null && String(deletingNoteId) === String(nid) && deletingNoteIndex === i)
+      ? '<button class="btn-danger btn-sm" type="button" onclick="confirmDeleteNote(\'' + esc(String(nid)) + '\')">Yes, Delete</button> <button class="btn-ghost btn-sm" type="button" onclick="cancelDeleteNote()">Cancel</button>'
+      : '<button class="btn-ghost btn-sm" type="button" onclick="startEditNote(\'' + esc(String(nid)) + '\', ' + i + ')">Edit</button> <button class="btn-danger btn-sm" type="button" onclick="requestDeleteNote(\'' + esc(String(nid)) + '\', ' + i + ')">Delete</button>';
+    return '<tr><td>' + (i + 1) + '</td><td>' + noteCell + '</td><td>' + esc(n.by) + '</td><td>' + esc(n.at) + edited + '</td>' +
+      '<td style="white-space:nowrap">' + actionCell + '</td></tr>';
   }).join('');
+}
+function startEditNote(noteId, index) {
+  deletingNoteId = null;
+  deletingNoteIndex = -1;
+  editingNoteId = noteId;
+  editingNoteIndex = index;
+  renderNotes((currentCustomer && currentCustomer.notes) || []);
+  const ta = document.getElementById('noteEditText');
+  if (ta) ta.focus();
+}
+function cancelEditNote() {
+  editingNoteId = null;
+  editingNoteIndex = -1;
+  renderNotes((currentCustomer && currentCustomer.notes) || []);
+}
+async function saveEditedNote(noteId) {
+  const ta = document.getElementById('noteEditText');
+  const note = ta ? ta.value.trim() : '';
+  if (!note) { toast('Note cannot be empty', true); return; }
+  try {
+    await api('updateNote', { noteId: noteId, customerId: currentCustomerId, note: note });
+    editingNoteId = null;
+    editingNoteIndex = -1;
+    toast('Note updated');
+    await loadDetail(currentCustomerId);
+  } catch (err) { toast(err.message, true); }
+}
+function requestDeleteNote(noteId, index) {
+  editingNoteId = null;
+  editingNoteIndex = -1;
+  deletingNoteId = noteId;
+  deletingNoteIndex = index;
+  renderNotes((currentCustomer && currentCustomer.notes) || []);
+}
+function cancelDeleteNote() {
+  deletingNoteId = null;
+  deletingNoteIndex = -1;
+  renderNotes((currentCustomer && currentCustomer.notes) || []);
+}
+async function confirmDeleteNote(noteId) {
+  try {
+    await api('deleteNote', { noteId: noteId, customerId: currentCustomerId });
+    deletingNoteId = null;
+    deletingNoteIndex = -1;
+    toast('Note deleted');
+    await loadDetail(currentCustomerId);
+  } catch (err) { toast(err.message, true); }
 }
 async function submitNote(e) {
   e.preventDefault();
@@ -777,6 +1335,236 @@ async function submitNote(e) {
     toast('Note saved');
     await loadDetail(currentCustomerId);
   } catch (err) { toast(err.message, true); }
+}
+
+/* ===== Edit / Delete Customer ===== */
+function toggleEditCustomerForm() {
+  const card = document.getElementById('editCustomerCard');
+  if (!card) return;
+  if (card.style.display === 'none' || card.style.display === '') {
+    if (!currentCustomer) { toast('Load a customer first', true); return; }
+    const c = currentCustomer;
+    document.getElementById('editName').value = c.name || '';
+    document.getElementById('editPhone').value = displayPhone(c.phone);
+    document.getElementById('editAddress').value = c.address || '';
+    document.getElementById('editEmail').value = c.email || '';
+    document.getElementById('editProduct').value = c.product || '';
+    document.getElementById('editPrice').value = (c.price != null && c.price !== '') ? c.price : '';
+    document.getElementById('editTotalOrders').value = (c.totalOrders != null && c.totalOrders !== '') ? c.totalOrders : '';
+    document.getElementById('editDeliveredOrders').value = (c.deliveredOrders != null && c.deliveredOrders !== '') ? c.deliveredOrders : '';
+    const rate = String(c.courierRate == null ? '' : c.courierRate).replace('%', '');
+    document.getElementById('editCourierRate').value = rate;
+    card.style.display = 'block';
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else {
+    hideEditCustomerForm();
+  }
+}
+function hideEditCustomerForm() {
+  const card = document.getElementById('editCustomerCard');
+  if (card) card.style.display = 'none';
+}
+async function saveEditCustomer() {
+  if (!currentCustomerId) return;
+  const name = document.getElementById('editName').value.trim();
+  if (!name) { toast('Name is required', true); return; }
+  try {
+    await api('updateCustomer', {
+      customerId: currentCustomerId,
+      name: name,
+      phone: normalizePhone(document.getElementById('editPhone').value),
+      address: document.getElementById('editAddress').value.trim(),
+      email: document.getElementById('editEmail').value.trim(),
+      product: document.getElementById('editProduct').value.trim(),
+      price: Number(document.getElementById('editPrice').value) || 0,
+      totalOrders: Number(document.getElementById('editTotalOrders').value) || 0,
+      deliveredOrders: Number(document.getElementById('editDeliveredOrders').value) || 0,
+      courierRate: Number(document.getElementById('editCourierRate').value) || 0
+    });
+    hideEditCustomerForm();
+    toast('Customer updated');
+    await loadDetail(currentCustomerId);
+  } catch (err) { toast(err.message, true); }
+}
+function cancelDeleteCustomer() {
+  deleteCustomerArmed = false;
+  const btn = document.getElementById('deleteCustomerBtn');
+  if (btn) btn.textContent = 'Delete Customer';
+  const cancelBtn = document.getElementById('deleteCustomerCancelBtn');
+  if (cancelBtn) cancelBtn.style.display = 'none';
+}
+async function deleteCustomerConfirm() {
+  if (!currentCustomerId) return;
+  const btn = document.getElementById('deleteCustomerBtn');
+  const cancelBtn = document.getElementById('deleteCustomerCancelBtn');
+  if (!deleteCustomerArmed) {
+    deleteCustomerArmed = true;
+    if (btn) btn.textContent = 'Yes, Delete';
+    if (cancelBtn) cancelBtn.style.display = '';
+    setTimeout(function () { if (deleteCustomerArmed) cancelDeleteCustomer(); }, 8000);
+    return;
+  }
+  deleteCustomerArmed = false;
+  if (cancelBtn) cancelBtn.style.display = 'none';
+  if (btn) btn.textContent = 'Delete Customer';
+  try {
+    await api('deleteCustomer', { customerId: currentCustomerId });
+    toast('Customer deleted');
+    currentCustomerId = null;
+    currentCustomer = null;
+    backToList();
+    loadList();
+  } catch (err) { toast(err.message, true); }
+}
+async function loadCustomerHistory(customerId) {
+  const box = document.getElementById('historyBody');
+  if (!box) return;
+  try {
+    const data = await api('getCustomerHistory', { customerId: customerId });
+    const items = data.history || data.items || data.entries || [];
+    if (!items.length) { box.innerHTML = '<p class="hint">No history yet for this customer.</p>'; return; }
+    const sorted = items.slice().sort(function (a, b) {
+      const da = new Date(a.at || a.date || a.time || 0);
+      const db = new Date(b.at || b.date || b.time || 0);
+      return db - da;
+    });
+    box.innerHTML = sorted.map(function (e) {
+      const when = esc(e.at || e.date || e.time || e.createdAt || '');
+      const who = esc(e.by || e.person || e.user || e.employee || '');
+      const act = esc(e.action || e.type || '');
+      const det = esc(e.details || e.detail || e.note || e.description || '');
+      return '<div class="history-item"><div class="hist-meta">' + when + (who ? ' · ' + who : '') + '</div><div><b>' + act + '</b>' + (det ? ' — ' + det : '') + '</div></div>';
+    }).join('');
+  } catch (err) {
+    box.innerHTML = '<p class="hint">History unavailable</p>';
+  }
+}
+
+/* ===== Reports ===== */
+async function loadReports() {
+  const body = document.getElementById('reportsBody');
+  const dateEl = document.getElementById('reportDate');
+  const monthEl = document.getElementById('reportMonth');
+  const date = (dateEl && dateEl.value) || dhakaDateStr(0);
+  const month = (monthEl && monthEl.value) || dhakaDateStr(0).slice(0, 7);
+  if (body) body.innerHTML = '<p class="hint">Loading reports...</p>';
+  try {
+    const data = await api('getReports', { date: date, month: month });
+    const daily = data.daily || data.summary || {};
+    const created = daily.created || daily.createdToday || {};
+    const createdTotal = (daily.createdTotal != null) ? daily.createdTotal : Object.keys(created).reduce(function (t, k) { return t + (Number(created[k]) || 0); }, 0);
+    const notesToday = daily.notesToday != null ? daily.notesToday : (daily.notes != null ? daily.notes : 0);
+    const followUpsDue = daily.followUpsDueToday != null ? daily.followUpsDueToday : (daily.followUpsDue != null ? daily.followUpsDue : 0);
+    const totalValue = daily.totalValueToday != null ? daily.totalValueToday : (daily.totalValue != null ? daily.totalValue : 0);
+    const monthly = data.monthly || data.monthTable || [];
+    const perEmp = data.perEmployee || data.employees || data.employeeTable || [];
+    const due = data.followUpsDue || data.followUps || [];
+    const empty = !createdTotal && !notesToday && !followUpsDue && !monthly.length && !perEmp.length && !due.length;
+    if (empty) { if (body) body.innerHTML = '<p class="hint">No data for this date.</p>'; return; }
+    let html = '<div class="report-section"><h4>Daily Summary — ' + esc(date) + '</h4><div class="report-cards">' +
+      '<div class="card"><div class="label">Created Today</div><div class="value">' + createdTotal + '</div><div class="sub">' + STATUS_LIST.map(function (st) { return esc(st) + ': ' + (Number(created[st]) || 0); }).join(' · ') + '</div></div>' +
+      '<div class="card"><div class="label">Notes Today</div><div class="value">' + notesToday + '</div></div>' +
+      '<div class="card"><div class="label">Follow-ups Due Today</div><div class="value">' + followUpsDue + '</div></div>' +
+      '<div class="card"><div class="label">Total Value Today</div><div class="value">' + fmtPrice(totalValue) + '</div></div>' +
+      '</div></div>';
+    html += '<div class="report-section"><h4>Monthly — ' + esc(month) + '</h4>';
+    if (monthly.length) {
+      html += '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Created</th><th>Confirmed</th><th>Delivered</th><th>Cancelled</th><th>Total Value</th></tr></thead><tbody>' +
+        monthly.map(function (r) {
+          return '<tr><td>' + esc(r.date || r.day || '') + '</td><td>' + (Number(r.created) || 0) + '</td><td>' + (Number(r.confirmed) || 0) + '</td><td>' + (Number(r.delivered) || 0) + '</td><td>' + (Number(r.cancelled) || 0) + '</td><td>' + fmtPrice(r.totalValue != null ? r.totalValue : (r.value || 0)) + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    } else { html += '<p class="hint">No monthly data.</p>'; }
+    html += '</div>';
+    html += '<div class="report-section"><h4>Per Employee</h4>';
+    if (perEmp.length) {
+      html += '<div class="table-wrap"><table><thead><tr><th>Employee</th><th>Notes</th><th>Assigned</th><th>Confirmed</th></tr></thead><tbody>' +
+        perEmp.map(function (r) {
+          return '<tr><td>' + esc(r.employee || r.name || '') + '</td><td>' + (Number(r.notes) || 0) + '</td><td>' + (Number(r.assigned) || 0) + '</td><td>' + (Number(r.confirmed) || 0) + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    } else { html += '<p class="hint">No employee data.</p>'; }
+    html += '</div>';
+    html += '<div class="report-section"><h4>Follow-ups Due — ' + esc(date) + '</h4>';
+    if (due.length) {
+      html += '<div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Status</th><th>Follow-up Date</th></tr></thead><tbody>' +
+        due.map(function (c) {
+          return '<tr class="followup-due-row" onclick="openDetail(\'' + esc(c.id) + '\')"><td>' + esc(c.name || '') + '</td><td>' + esc(displayPhone(c.phone)) + '</td><td>' + esc(c.status || '') + '</td><td>' + esc(c.followUpDate || c.followupDate || date) + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    } else { html += '<p class="hint">No follow-ups due on this date.</p>'; }
+    html += '</div>';
+    if (body) body.innerHTML = html;
+  } catch (err) {
+    if (body) body.innerHTML = '<p class="hint">No data for this date.</p>';
+    toast(err.message, true);
+  }
+}
+
+/* ===== Activity Log ===== */
+async function loadActivity() {
+  const body = document.getElementById('activityBody');
+  if (body) body.innerHTML = '<tr><td colspan="5" class="empty">Loading...</td></tr>';
+  try {
+    const data = await api('getActivity', { page: activityPage });
+    const items = data.activity || data.items || data.entries || [];
+    activityTotalPages = data.pages || data.totalPages || 1;
+    activityPage = data.page || activityPage;
+    const info = document.getElementById('activityPageInfo');
+    if (info) info.textContent = 'Page ' + activityPage + ' of ' + activityTotalPages;
+    const prev = document.getElementById('activityPrevBtn');
+    const next = document.getElementById('activityNextBtn');
+    if (prev) prev.disabled = activityPage <= 1;
+    if (next) next.disabled = activityPage >= activityTotalPages;
+    if (!items.length) { if (body) body.innerHTML = '<tr><td colspan="5" class="empty">No activity yet.</td></tr>'; return; }
+    if (body) body.innerHTML = items.map(function (e) {
+      const cust = e.customer || e.customerName || e.customerId || '';
+      const custCell = (e.customerId && cust) ? '<a class="cust-name" href="javascript:void(0)" onclick="openDetail(\'' + esc(e.customerId) + '\')">' + esc(cust) + '</a>' : esc(cust);
+      return '<tr><td>' + esc(e.at || e.date || e.time || e.createdAt || '') + '</td><td>' + esc(e.by || e.person || e.user || e.employee || '') + '</td><td>' + esc(e.action || e.type || '') + '</td><td>' + custCell + '</td><td>' + esc(e.details || e.detail || e.note || e.description || '') + '</td></tr>';
+    }).join('');
+  } catch (err) {
+    if (body) body.innerHTML = '<tr><td colspan="5" class="empty">' + esc(err.message) + '</td></tr>';
+  }
+}
+function changeActivityPage(d) {
+  const next = activityPage + d;
+  if (next < 1 || next > activityTotalPages) return;
+  activityPage = next;
+  loadActivity();
+}
+
+/* ===== Global Search ===== */
+function onGlobalSearchInput() {
+  clearTimeout(globalSearchTimer);
+  globalSearchTimer = setTimeout(doGlobalSearch, 400);
+}
+async function doGlobalSearch() {
+  const input = document.getElementById('globalSearch');
+  const box = document.getElementById('globalSearchResults');
+  if (!input || !box) return;
+  const query = input.value.trim();
+  if (!query) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  try {
+    const data = await api('searchCustomers', { query: query });
+    const results = (data.customers || data.results || []).slice(0, 20);
+    if (!results.length) {
+      box.innerHTML = '<div class="global-search-result"><span>No customers found</span></div>';
+      box.style.display = 'block';
+      return;
+    }
+    box.innerHTML = results.map(function (c) {
+      const badge = (STATUS_META[c.status] && STATUS_META[c.status].badge) || 'grey';
+      return '<div class="global-search-result" onclick="openGlobalSearchResult(\'' + esc(c.id) + '\')"><span><b>' + esc(c.name || '') + '</b> <span class="gs-phone">' + esc(displayPhone(c.phone)) + '</span></span><span class="badge ' + badge + '">' + esc(c.status || '') + '</span></div>';
+    }).join('');
+    box.style.display = 'block';
+  } catch (err) {
+    box.innerHTML = '<div class="global-search-result"><span>' + esc(err.message) + '</span></div>';
+    box.style.display = 'block';
+  }
+}
+function openGlobalSearchResult(id) {
+  const input = document.getElementById('globalSearch');
+  const box = document.getElementById('globalSearchResults');
+  if (input) input.value = '';
+  if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+  openDetail(id);
 }
 
 /* ===== Import ===== */
@@ -830,6 +1618,19 @@ function parseOrderedProducts(cell) {
   });
   return { product: names.join(', '), price: total, createdAt: firstDate, raw: raw };
 }
+function parseOrderedProductItems(raw) {
+  const text = String(raw || '').trim();
+  if (!text) return [];
+  const entries = text.split(/,\s*(?=\d{1,2}\/\d{1,2}\/\d{4}\s*-)/);
+  const items = [];
+  entries.forEach(function (entry) {
+    const m = entry.trim().match(/^(\d{1,2}\/\d{1,2}\/\d{4})\s*-\s*(.+?)\s*(?:\[([^\]]*)\])?\s*\(\s*(\d+(?:\.\d+)?)\s*x\s*(\d+)\s*\)\s*$/);
+    if (m) { items.push({ date: dmyToIso(m[1]), name: m[2].trim(), code: (m[3] || '').trim(), price: Number(m[4]), qty: Number(m[5]) }); return; }
+    const d = entry.trim().match(/^(\d{1,2}\/\d{1,2}\/\d{4})\s*-\s*(.+)$/);
+    if (d) items.push({ date: dmyToIso(d[1]), name: d[2].trim(), code: '', price: 0, qty: 1 });
+  });
+  return items;
+}
 function parseNotesCell(cell) {
   const raw = String(cell || '').trim();
   if (!raw) return [];
@@ -842,7 +1643,7 @@ function parseNotesCell(cell) {
 function mapDimensionRows(headers, rows) {
   return rows.map(function (row) {
     const name = colByName(headers, row, ['Name']);
-    const phone = colByName(headers, row, ['Mobile Number', 'Mobile', 'Phone']);
+    const phone = normalizePhone(colByName(headers, row, ['Mobile Number', 'Mobile', 'Phone']));
     if (!phone && !name) return null;
     const prod = parseOrderedProducts(colByName(headers, row, ['Ordered Products']));
     const notes = parseNotesCell(colByName(headers, row, ['Notes']));
@@ -950,7 +1751,7 @@ async function runImport() {
   if (!API_URL) {
     document.getElementById('apiBanner').classList.add('show');
     setConnected(false, 'API URL not set');
-    document.getElementById('listBody').innerHTML = '<tr><td colspan="7" class="empty">Paste the deployed Apps Script URL into API_URL in index.html first.</td></tr>';
+    document.getElementById('listBody').innerHTML = '<tr><td colspan="9" class="empty">Paste the deployed Apps Script URL into API_URL in index.html first.</td></tr>';
     return;
   }
   loadDashboard();
