@@ -556,6 +556,11 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
       <button class="btn-green" type="button" onclick="runImport()" style="margin-top:14px">Run Import Now</button>
       <p class="hint" id="importResult" style="margin-top:12px"></p>
     </div>
+    <div class="card form-card" style="margin-top:16px">
+      <div class="card-head-row"><h3>Import History</h3><button class="btn-refresh" type="button" onclick="loadImportHistory()">Refresh</button></div>
+      <p class="hint" style="margin-top:8px">Every file you uploaded is saved here as a batch. Delete a batch to remove all the customers (and their notes) that came from that file.</p>
+      <div id="importHistoryBody" style="margin-top:12px"><p class="hint">Loading import history...</p></div>
+    </div>
   </section>
   <!-- ===== REPORTS PAGE ===== -->
   <section class="page" id="page-reports">
@@ -600,7 +605,7 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
 // PASTE YOUR DEPLOYED APPS SCRIPT WEB APP URL HERE
 // (Deploy > New deployment in Apps Script, then copy the /exec URL)
 // ============================================================
-const API_URL = 'https://script.google.com/macros/s/AKfycbycBZwcyStyspL9UZ5-mzyLoHBxEDEVvqFWShXqCcO3CmRguqZ_0CvjGpnYGuD3B4gr/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxWzsvbccIzDTWAJamYi1DLD8fttGnpswD48Yiq7p5QIw6Vn4vOnVsHKhgBJPzsFwSv/exec';
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1zAEAhSnoo7Fj3eDt-DwA9EgngGuUVtB-T5H_5mSlSYk/edit';
 // Sheet columns (Customers tab): FollowUpDate = col 13, AssignedTo = col 14,
 // TotalOrders = col 15, DeliveredOrders = col 16, CourierRate = col 17,
@@ -635,6 +640,14 @@ let activityPage = 1;
 let activityTotalPages = 1;
 let globalSearchTimer = null;
 let deleteCustomerArmed = false;
+let armedImportBatchId = null;
+/* Batch id: IMP-YYYYMMDD-HHMM-XXXX (Dhaka time) — same shape as Code.gs makeBatchId. */
+function makeBatchId(prefix) {
+  const d = dhakaDateStr(0).replace(/-/g, '');
+  const t = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Dhaka', hour12: false }).slice(0, 5).replace(':', '');
+  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return (prefix || 'IMP') + '-' + d + '-' + t + '-' + rand;
+}
 let editingNoteId = null;
 let editingNoteIndex = -1;
 let deletingNoteId = null;
@@ -746,6 +759,7 @@ function showPage(page, btn) {
     loadEmployees();
   } else if (page === 'import') {
     document.getElementById('page-import').classList.add('active');
+    loadImportHistory();
   }
 }
 
@@ -1761,12 +1775,13 @@ async function uploadFileAuto() {
   const customers = mapDimensionRows(headers, rows);
   if (!customers.length) { prog.textContent = ''; toast('No customers found in the file — check the headers (Name, Mobile Number, ...)', true); return; }
   const BATCH = 500;
+  const batchId = makeBatchId('IMP');
   let imported = 0, skipped = 0;
   prog.textContent = 'Imported 0 of ' + customers.length + '...';
   try {
     for (let i = 0; i < customers.length; i += BATCH) {
       const batch = customers.slice(i, i + BATCH);
-      const data = await api('importRows', { rows: batch });
+      const data = await api('importRows', { rows: batch, batchId: batchId, fileName: file.name });
       imported += data.imported || 0; skipped += data.skipped || 0;
       prog.textContent = 'Imported ' + (imported + skipped) + ' of ' + customers.length + '...';
     }
@@ -1774,6 +1789,7 @@ async function uploadFileAuto() {
   prog.textContent = 'Done: ' + imported + ' imported, ' + skipped + ' skipped (duplicate phone).';
   toast('Import done: ' + imported + ' imported, ' + skipped + ' skipped');
   document.getElementById('autoFile').value = '';
+  loadImportHistory();
   loadList();
 }
 async function submitPaste(e) {
@@ -1784,7 +1800,7 @@ async function submitPaste(e) {
   try {
     const res = await fetch(API_URL, {
       method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'pasteToData', rows: rowsData })
+      body: JSON.stringify({ action: 'pasteToData', rows: rowsData, batchId: makeBatchId('IMP-PASTE'), fileName: 'Paste Data' })
     });
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || 'Request failed');
@@ -1809,8 +1825,63 @@ async function runImport() {
     const data = await api('runImport', {});
     document.getElementById('importResult').textContent = data.message || (data.imported + ' imported, ' + data.skipped + ' skipped');
     toast(data.message || 'Import done');
+    loadImportHistory();
     loadList();
   } catch (err) { toast(err.message, true); }
+}
+
+/* ---------- Import History: list batches + delete a whole batch ---------- */
+async function loadImportHistory() {
+  const box = document.getElementById('importHistoryBody');
+  if (!box) return;
+  try {
+    const data = await api('listImports', {});
+    const list = data.imports || [];
+    if (!list.length) { box.innerHTML = '<p class="hint">No imports yet — upload a file and it will appear here.</p>'; return; }
+    box.innerHTML = list.map(function (b) {
+      const skippedPart = (b.skipped || 0) > 0 ? ' &middot; ' + b.skipped + ' skipped' : '';
+      const invalidPart = (b.invalid || 0) > 0 ? ' &middot; ' + b.invalid + ' invalid' : '';
+      return '<div class="history-item"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap">' +
+        '<div><b>' + esc(b.fileName || 'Upload') + '</b>' +
+        '<div class="hist-meta">' + esc(b.importedAt || '') + ' &middot; ' + esc(b.batchId || '') + (b.by ? ' &middot; By: ' + esc(b.by) : '') + '</div>' +
+        '<div style="margin-top:4px;font-size:13px">' + b.imported + ' imported' + skippedPart + invalidPart + '</div></div>' +
+        '<button class="btn-danger btn-sm" type="button" data-batch="' + esc(b.batchId) + '" onclick="deleteImportBatchConfirm(this)">Delete</button>' +
+        '</div></div>';
+    }).join('');
+  } catch (err) {
+    box.innerHTML = '<p class="hint">Could not load import history: ' + esc(err.message) + '</p>';
+  }
+}
+function deleteImportBatchConfirm(btn) {
+  const batchId = btn.getAttribute('data-batch') || '';
+  if (!batchId) return;
+  if (armedImportBatchId !== batchId) {
+    armedImportBatchId = batchId;
+    btn.textContent = 'Sure? Tap again to delete';
+    setTimeout(function () {
+      if (armedImportBatchId === batchId) {
+        armedImportBatchId = null;
+        if (btn.isConnected) btn.textContent = 'Delete';
+      }
+    }, 8000);
+    return;
+  }
+  armedImportBatchId = null;
+  doDeleteImportBatch(batchId, btn);
+}
+async function doDeleteImportBatch(batchId, btn) {
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Deleting...';
+  try {
+    const data = await api('deleteImportBatch', { batchId: batchId });
+    toast('Batch deleted: ' + (data.deletedCustomers || 0) + ' customer(s) and ' + (data.deletedNotes || 0) + ' note(s) removed');
+    loadImportHistory();
+    loadList();
+  } catch (err) {
+    toast(err.message, true);
+    btn.disabled = false;
+    btn.textContent = 'Delete';
+  }
 }
 
 (function init() {
